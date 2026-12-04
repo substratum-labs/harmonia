@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Harmonia is a Lean 4 library for machine-checked distributed systems. Explore fenced quorum leases and verify the proof locally.">
+  <title>Harmonia — Machine-checked distributed systems</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="light.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead wrap">
+    <a class="wordmark" href="#main"><span class="mark" aria-hidden="true">∴</span> Harmonia</a>
+    <nav aria-label="Main navigation">
+      <a href="#proof">Proofs</a>
+      <a href="#verify">Quickstart</a>
+      <a class="nav-source" href="https://github.com/substratum-labs/harmonia">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero-field" aria-labelledby="title">
+      <div class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Open-source Lean 4 library</p>
+          <h1 id="title">Machine-checked foundations for <em>distributed systems.</em></h1>
+          <p class="lede">Harmonia is a Lean 4 library for verifying distributed protocols. It provides reusable models for message passing, crashes, and recovery, along with proof tools and machine-checked protocol examples.</p>
+          <div class="actions">
+            <a class="button primary" href="#verify">Verify locally</a>
+            <a class="button secondary" href="https://github.com/substratum-labs/harmonia">View on GitHub</a>
+          </div>
+        </div>
+
+        <figure class="diagram" aria-labelledby="diagram-title">
+          <div class="diagram-header" id="diagram-title">From program to proof</div>
+          <ol class="visual-flow">
+            <li class="visual-step">
+              <div class="flow-art network-art" aria-hidden="true">
+                <span class="network-wire wire-first"></span><span class="network-wire wire-last"></span>
+                <span class="server server-first"></span><span class="server server-top"></span><span class="server server-last"></span>
+              </div>
+              <strong>Your program</strong>
+            </li>
+            <li class="visual-step">
+              <div class="flow-art file-art" aria-hidden="true"><span class="file-back"></span><span class="proof-file"><b>⊢</b><i></i><i></i></span></div>
+              <strong>Model in Lean 4</strong>
+              <code><span>import</span> Harmonia</code>
+            </li>
+            <li class="visual-step">
+              <div class="flow-art checked-art" aria-hidden="true"><span class="proof-file"><i></i><i></i><i></i></span><span class="seal">✓</span></div>
+              <strong>Checked proof</strong>
+            </li>
+          </ol>
+          <figcaption><span>To apply the proof to code, show that the implementation follows the model.</span> <a href="#fenced-quorum-lease">See a worked proof</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="proof-band" id="proof" aria-labelledby="proof-title">
+      <div class="proof-layout wrap">
+        <div class="proof-intro">
+          <div>
+            <p class="eyebrow"><span></span> Featured proofs</p>
+            <h2 id="proof-title">Verified protocols</h2>
+          </div>
+          <p class="proof-growth">More proofs are being added to Harmonia.</p>
+        </div>
+        <div class="proof-grid">
+          <article class="proof-card" id="fenced-quorum-lease">
+            <div class="proof-visual quorum-visual" role="img" aria-label="Two majorities overlap at one voter.">
+              <div class="quorum-drawing" aria-hidden="true">
+                <span class="quorum-set quorum-left"></span><span class="quorum-set quorum-right"></span>
+                <div class="quorum-voters"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <h3>Fenced quorum lease</h3>
+            <p>Even after crashes, commits in the same epoch agree on the leader and the value.</p>
+            <a class="text-link" href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/VerifiedProtocols/QuorumLease.lean#L494" aria-label="Read the Lean proof for fenced quorum lease">Read the Lean proof</a>
+          </article>
+          <article class="proof-card">
+            <div class="proof-visual vote-visual" role="img" aria-label="Three yes votes from participants converge on a commit.">
+              <div class="vote-drawing" aria-hidden="true">
+                <div class="vote-nodes"><span>✓</span><span>✓</span><span>✓</span></div>
+                <span class="vote-wire"></span><span class="commit-node">Commit</span>
+              </div>
+            </div>
+            <h3>Two-phase commit</h3>
+            <p>Participants agree on the outcome, and a commit requires a yes vote from everyone.</p>
+            <a class="text-link" href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/VerifiedProtocols/TwoPhaseCommit.lean#L560" aria-label="Read the Lean proof for two-phase commit">Read the Lean proof</a>
+          </article>
+          <article class="proof-card">
+            <div class="proof-visual bft-visual" role="img" aria-label="A four-replica example with three honest replicas and one faulty replica.">
+              <div class="bft-drawing" aria-hidden="true">
+                <div class="bft-nodes"><span>✓</span><span>✓</span><span>✓</span><span>×</span></div>
+                <div class="bft-labels"><span>3 honest</span><span>1 faulty</span></div>
+              </div>
+            </div>
+            <h3>BFT quorum commit</h3>
+            <p>With at least <code>3f + 1</code> replicas, up to <code>f</code> faulty replicas cannot make honest replicas commit conflicting values for the same decision.</p>
+            <a class="text-link" href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/VerifiedProtocols/BFTQuorumCommit.lean#L495" aria-label="Read the Lean proof for BFT quorum commit">Read the Lean proof</a>
+          </article>
+        </div>
+        <div class="foundational-proofs">
+          <h3>Classical results in the library</h3>
+          <ul>
+            <li><a href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/Theorems/Quorum.lean">Quorum intersection</a> <span>When voting groups must overlap.</span></li>
+            <li><a href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/Theorems/CAP.lean">CAP</a> <span>The limits of consistency and availability during network partitions.</span></li>
+            <li><a href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/Theorems/FLP.lean">FLP</a> <span>Why deterministic consensus cannot guarantee termination with asynchronous communication and a possible crash.</span></li>
+            <li><a href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/Harmonia/Theorems/Causal.lean">Causal clocks</a> <span>How to express event order across machines.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="verify wrap" id="verify" aria-labelledby="verify-title">
+      <div>
+        <p class="eyebrow"><span></span> Quickstart</p>
+        <h2 id="verify-title">Run the checks locally.</h2>
+        <p class="section-copy">Install <a href="https://github.com/leanprover/elan">Elan</a> and Git. The release pins Lean 4.35.0. Lake builds Harmonia, runs the protocol test target, and checks the axioms used by the certified protocol modules.</p>
+        <p class="expected">Look for <code>VERIFIED PROTOCOLS AUDIT PASS</code> in the build output.</p>
+        <a class="text-link" href="#run-an-example">Use Harmonia in your own Lean file</a>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header"><span>Terminal · Harmonia v0.3.0</span><button type="button" id="copy">Copy commands</button></div>
+        <pre tabindex="0" aria-label="Shell commands"><code id="commands">git clone --branch v0.3.0 --depth 1 https://github.com/substratum-labs/harmonia.git
+cd harmonia
+lake build Harmonia verifiedProtocolsTest verifiedProtocolsAudit</code></pre>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="usage wrap" id="run-an-example" aria-labelledby="usage-title">
+      <div>
+        <p class="eyebrow"><span></span> Usage example</p>
+        <h2 id="usage-title">Prove at most one leader per epoch.</h2>
+        <p class="section-copy">Two of three servers must vote for a leader. A server can vote only once per epoch, and its vote survives a restart. Harmonia shows that any two majorities share a voter, so Lean can check that both certificates name the same leader.</p>
+        <div class="usage-run">
+          <p>After the <a href="#verify">quickstart build</a>, save <a class="text-link" href="FencedLeaseExample.lean" download>FencedLeaseExample.lean</a> in the cloned <code>harmonia</code> directory and run:</p>
+          <pre><code>lake env lean FencedLeaseExample.lean</code></pre>
+          <p><a class="text-link" href="#fenced-quorum-lease">Full protocol proof</a></p>
+        </div>
+      </div>
+      <div class="terminal usage-code">
+        <div class="terminal-header"><span>FencedLeaseExample.lean</span><span>Excerpt</span></div>
+        <pre tabindex="0" aria-label="Model and quorum theorem excerpts from the Lean example"><code>import Harmonia
+
+-- Your model defines which actions are allowed.
+inductive Step : Votes → Action → Votes → Prop where
+  | vote {s : Votes} {voter epoch leader : Nat}
+      (member : voter ∈ cluster) (unused : s voter epoch = none) :
+      Step s (.vote voter epoch leader) (recordVote s voter epoch leader)
+  | restart {s : Votes} {voter : Nat} : Step s (.restart voter) s
+
+def protocol : TransitionSystem Votes Action Unit where
+  init s := ∀ voter epoch, s voter epoch = none
+  step s action _ t := Step s action t
+
+-- Inside the proof, reuse the library's quorum theorem.
+  have overlap := cft_intersection a b cluster 1
+    uniqueA uniqueB membersA membersB (by decide) sizeA sizeB</code></pre>
+      </div>
+    </section>
+
+    <section class="downstream wrap" aria-labelledby="downstream-title">
+      <div>
+        <p class="eyebrow"><span></span> Downstream use</p>
+        <h2 id="downstream-title">Harmonia in Kadmos</h2>
+        <p class="section-copy">Kadmos pins Harmonia v0.3.0 for the Lean verification work on its state-machine interpreter and compiler bridge.</p>
+        <a class="text-link" href="https://github.com/substratum-labs/kadmos/blob/577845c4ad82cddcc4b542dab29575b732747176/formal/lakefile.lean#L7-L8">See the pinned dependency in Kadmos</a>
+      </div>
+      <div class="more">
+        <h3>Explore the library</h3>
+        <a href="https://github.com/substratum-labs/harmonia/releases">Releases</a>
+        <a href="https://github.com/substratum-labs/harmonia/issues">Contribute or report an issue</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner"><a class="wordmark" href="#main"><span class="mark" aria-hidden="true">∴</span> Harmonia</a><a href="https://github.com/substratum-labs/harmonia/blob/v0.3.0/LICENSE">Apache-2.0 license</a><a href="https://substratumlabs.ai/">Substratum Labs</a></div>
+  </footer>
+</body>
+</html>
