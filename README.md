@@ -4,9 +4,9 @@ Harmonia is an open-source Lean 4 library for modeling distributed protocols and
 
 The library builds with Lean's bundled libraries and has no external package dependencies. See the [architecture guide](ARCHITECTURE.md) for the model boundaries and proof assumptions.
 
-[Project website](https://substratumlabs.ai/harmonia/) · [Try a fenced quorum lease](#example-fenced-quorum-lease) · [Browse the proofs](#whats-inside) · [Verify locally](#quick-start)
+[Project website](https://substratumlabs.ai/harmonia/) · [Try a fenced quorum lease](#-example-fenced-quorum-lease) · [Browse the proofs](#-whats-inside) · [Verify locally](#-quick-start)
 
-## Start here
+## 🧭 Start here
 
 | If you want to… | Start here |
 | --- | --- |
@@ -16,7 +16,7 @@ The library builds with Lean's bundled libraries and has no external package dep
 | Inspect the proof layers | [Read the architecture guide](ARCHITECTURE.md) |
 | See how another project uses Harmonia | [Browse the Kadmos formal development](https://github.com/substratum-labs/kadmos/tree/main/formal) |
 
-## Example: fenced quorum lease
+## 🔍 Example: fenced quorum lease
 
 A group of three nodes uses two votes to certify a leader for an epoch. If each voter records at most one leader per epoch and retains that record across restarts, any two certificates for that epoch must agree on the leader. The [small Lean example](site/FencedLeaseExample.lean) proves this by showing that votes persist along executions and that the two quorums share a voter.
 
@@ -24,7 +24,7 @@ The [full protocol model](Harmonia/VerifiedProtocols/QuorumLease.lean) goes furt
 
 [Walk through the example on the website](https://substratumlabs.ai/harmonia/) · [Read the full Lean proof](Harmonia/VerifiedProtocols/QuorumLease.lean)
 
-## What's inside
+## 📚 What's inside
 
 | Area | Models and results |
 | --- | --- |
@@ -33,7 +33,7 @@ The [full protocol model](Harmonia/VerifiedProtocols/QuorumLease.lean) goes furt
 | Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [FLP](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
 | Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
 
-## Quick start
+## ⚡ Quick start
 
 Install [Elan](https://github.com/leanprover/elan) and run these commands from the repository root. The [toolchain file](lean-toolchain) pins Lean 4.35.0.
 
@@ -49,7 +49,7 @@ python3 scripts/check_verified_protocols_audit.py
 python3 scripts/check_external_consumer.py
 ```
 
-## Use Harmonia in a Lean project
+## 🧩 Use Harmonia in a Lean project
 
 Pin `leanprover/lean4:v4.35.0` in your `lean-toolchain`. In a `lakefile.lean`, add:
 
@@ -80,10 +80,10 @@ import Harmonia
 
 Harmonia can also be imported in a project that uses Mathlib. [Kadmos](https://github.com/substratum-labs/kadmos/tree/main/formal) uses it in its Lean formalization of a state-machine interpreter and a compiler syntax bridge.
 
-## Contributing
+## 🤝 Contributing
 
 Use [GitHub Issues](https://github.com/substratum-labs/harmonia/issues) to report an issue or suggest a formalization. For a new proof, identify the model, state the assumptions, and include the Lean check that verifies the result. The [source library](Harmonia/) contains the definitions and proofs. [HarmoniaTests](HarmoniaTests/) and the [audit scripts](scripts/) check the library and its proof dependencies.
 
-## License
+## 📄 License
 
 Harmonia is licensed under the [Apache License 2.0](LICENSE).
