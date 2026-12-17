@@ -3,6 +3,8 @@ import Harmonia.Core.TransitionSystem
 import Harmonia.Core.Execution
 import Harmonia.Core.Invariant
 import Harmonia.Core.Refinement
+import Harmonia.Core.Projection
+import Harmonia.Core.WeakSimulation
 
 -- Distributed semantics and certified distributed systems theorems.
 import Harmonia.Distributed
