@@ -10,3 +10,4 @@ import Harmonia.Distributed.Ballots
 import Harmonia.Distributed.Coordination
 import Harmonia.Distributed.Timing
 import Harmonia.Distributed.CommitProgress
+import Harmonia.Distributed.RandomProgress

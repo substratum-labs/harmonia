@@ -464,3 +464,60 @@ theorem crash_after_collection (t : Nat) (i b : Bool) :
   ⟨interrupted_collected i, interrupted_waits t i b⟩
 
 end Harmonia.Distributed.Tests.CommitProgress
+
+namespace Harmonia.Distributed.RandomProgress.Tests
+
+/-- Copy the most recent bit, with a fixed first guess. -/
+def copyLast (h : List Bool) : Bool := h.headD false
+
+theorem adaptive_leaf :
+    (words 4).filter (miss (blind copyLast)) = [[false, true, false, true]] :=
+  miss_singleton copyLast 4
+
+theorem adaptive_mass : mass (fair 4) (miss (blind copyLast)) = (1, 16) := by decide
+
+theorem empty_trial : mass (fair 0) (miss (blind copyLast)) = (1, 1) := by decide
+
+theorem predictable_failure : mass (fair 4) (miss clairvoyant) = (16, 16) := by decide
+
+theorem no_blind_lookahead : ¬ ∃ p, blind p = clairvoyant := by
+  rintro ⟨p, eq⟩
+  have h := (exact_tail p 1).1
+  rw [eq, clairvoyant_tail] at h
+  contradiction
+
+theorem alternating_tape : ∃ t : Nat → Bool, ∀ k, history t k = survivor copyLast k := by
+  obtain ⟨t, h⟩ := infinite_miss copyLast
+  exact ⟨t, fun k => (tape_miss_iff copyLast t k).mp (h k)⟩
+
+def source : Sample Nat := ⟨[0, 1, 2], by decide⟩
+def middle : Sample Bool := ⟨[true, false, false], by decide⟩
+def target : Sample Bool := ⟨[true, false, true], by decide⟩
+
+theorem reordered : Refines source middle (fun n => n == 1) :=
+  List.Perm.swap true false [false]
+
+theorem flipped : Refines middle target Bool.not :=
+  List.Perm.swap true false [true]
+
+theorem composed_mass :
+    (mass source (fun n => !(n == 1))).1 * target.draws.length =
+      (mass target id).1 * source.draws.length :=
+  event_preserved (compose reordered flipped) id
+
+theorem strict_cover :
+    (mass source (fun n => n == 2)).1 * target.draws.length ≤
+      (mass target id).1 * source.draws.length := by
+  apply event_bound (compose reordered flipped) (fun n => n == 2) id
+  intro n hn
+  have eq : n = 2 := by simpa using hn
+  subst n
+  rfl
+
+/-- Both values occur on both sides, but the identity changes their weights. -/
+theorem multiplicity_matters : ¬ Refines middle target id := by
+  intro h
+  have bad := event_preserved h id
+  exact (by decide : (1 : Nat) * 3 ≠ 2 * 3) bad
+
+end Harmonia.Distributed.RandomProgress.Tests
