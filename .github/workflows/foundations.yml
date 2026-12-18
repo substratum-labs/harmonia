@@ -53,5 +53,9 @@ jobs:
         run: python3 scripts/check_verified_protocols_audit.py --self-test
       - name: Verified protocols certified and rejection audit
         run: python3 scripts/check_verified_protocols_audit.py
+      - name: Open models and finite evidence
+        run: lake build platformAudit
+      - name: Model inventory and isolated decoder tests
+        run: python3 -B scripts/check_model_modules.py && python3 -B adapters/veil/test_flood.py
       - name: Isolated external consumer and clean build latency
         run: python3 scripts/check_external_consumer.py

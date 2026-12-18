@@ -74,3 +74,14 @@ lean_lib verifiedProtocolsAudit where
 
 lean_lib verifiedProtocolsAuditRejection where
   roots := #[`HarmoniaTests.VerifiedProtocolsRejection]
+
+lean_lib platformAudit where
+  roots := #[`HarmoniaTests.AuditPolicy,
+    `HarmoniaTests.Platform.Evidence,
+    `HarmoniaTests.Platform.FloodReplay,
+    `HarmoniaTests.Platform.IOA,
+    `HarmoniaTests.Platform.Interface,
+    `HarmoniaTests.Platform.Problems,
+    `HarmoniaTests.Platform.Rounds,
+    `HarmoniaTests.Platform.Services,
+    `HarmoniaTests.PlatformAudit]

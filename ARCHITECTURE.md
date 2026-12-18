@@ -1,5 +1,17 @@
 # Harmonia Architecture
 
+## Opt-in models
+
+The following modules extend the transition system used by the default library. They can be imported independently of the umbrella import.
+
+* [Composition](Harmonia/Composition/IOA.lean) synchronizes shared actions of compatible automata. Reconstruction in `product_schedule_iff` needs a single covered word whose projections each component can execute. Hiding removes selected outputs from the visible trace.
+* [Models](Harmonia/Models.lean) keeps joint round schedules, request handling and buffered delivery explicit. A [claim](Harmonia/Models/Problem.lean) fixes a candidate, an assumption and a goal. It ranges over allowed instances and valid finite histories satisfying the assumption. Nonvacuity and successful service have separate definitions.
+* [Replay](Harmonia/Verification/Replay.lean) validates the initial state and every labeled step before checking state and edge predicates. Import `Harmonia.Verification.Replay` for the generic checker without the example protocols. A clear route covers that execution alone. [Finite certificates](Harmonia/Verification/Safety.lean) require coverage of the initial states and labeled successors, plus closure of the proposed state set. [Examples](Harmonia/Verification/Evidence.lean) connect witnesses to scoped claims.
+
+The [external adapter](adapters/veil/README.md) supplies data for a projected witness. A bounded report alone leaves the corresponding Lean proof obligation open.
+
+## Default import
+
 Harmonia is structured as a layered formal verification stack in Lean 4. Each layer builds on the one below it so that abstract mathematical proofs (like quorum intersection) connect directly to operational distributed protocol executions and state-machine refinements.
 
 ```

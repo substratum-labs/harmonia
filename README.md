@@ -33,6 +33,22 @@ The [full protocol model](Harmonia/VerifiedProtocols/QuorumLease.lean) goes furt
 | Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [FLP](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
 | Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
 
+## Open systems and finite evidence
+
+In this checkout, import [Harmonia.Composition](Harmonia/Composition.lean) for input-enabled automata, [Harmonia.Models](Harmonia/Models.lean) for rounds, request-response, buffered delivery and finite claims, or [Harmonia.Verification](Harmonia/Verification.lean) for checked evidence. These opt-in modules are separate from the default import and postdate the v0.3.0 pin below.
+
+In the following example, a node with the only zero input sends to one of two survivors before stopping. They choose different minima after one round.
+
+```lean
+import Harmonia.Verification
+
+open Harmonia.Verification
+
+example : MinimumWitness true false 0 1 := minimumReplay true false 0 1 (by decide)
+```
+
+Run `lake build platformAudit` to check these modules and tests. See [external model checking](adapters/veil/README.md) for the two supported FloodSet queries and [optional Lean adapters](adapters/README.md) for Mathlib and CSLib.
+
 ## ⚡ Quick start
 
 Install [Elan](https://github.com/leanprover/elan) and run these commands from the repository root. The [toolchain file](lean-toolchain) pins Lean 4.35.0.
