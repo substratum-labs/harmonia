@@ -1,4 +1,5 @@
 import Harmonia.Examples.Distributed
+import Harmonia.Distributed
 namespace Harmonia.Distributed.Tests.Traces
 open Harmonia.Distributed Harmonia.Distributed.Examples
 theorem initial_witness : ∃ s, (system pair counting .crashRecovery).init s := ⟨start,initial⟩
@@ -82,3 +83,67 @@ theorem choice_one : Step pair nondeterministic .reliable start (.process left (
 theorem choices_differ : (setNode start.nodes left ⟨0,0,.running⟩ left).durable ≠
     (setNode start.nodes left ⟨1,0,.running⟩ left).durable := by decide
 end Harmonia.Distributed.Tests.Traces
+
+namespace Harmonia.Distributed.FIFO.Tests
+open Harmonia.Foundation
+
+def first : Packet Nat := ⟨0, 7⟩
+def second : Packet Nat := ⟨1, 7⟩
+
+theorem distinct : first.payload = second.payload ∧ first.seq ≠ second.seq :=
+  ⟨rfl, by decide⟩
+
+def early : State Nat := ⟨[first, second], [], [first], [second], false, true⟩
+def replay : State Nat := ⟨[first, second], [first], [], [first], true, true⟩
+def doneState : State Nat := ⟨[first, second], [first, second], [], [], true, true⟩
+
+abbrev Label := Unit × Option (Event (Packet Nat))
+
+def arrival : List Label :=
+  [((), some (.accept first)), ((), some (.accept second)), ((), none), ((), none)]
+
+theorem nonhead : Execution concrete initial arrival early :=
+  .cons (Step.accept 7 rfl) (.cons (Step.accept 7 rfl) (.cons (Step.txCrash rfl)
+    (.cons (Step.receive [first] [] second rfl rfl) .nil)))
+
+theorem skip_refused (t : State Nat) : ¬ Step early (some (.deliver second)) t := by
+  intro h
+  cases h with
+  | commit _ _ _ _ _ hseq => cases hseq
+
+def restart : List Label :=
+  [((), none), ((), none), ((), none), ((), none), ((), some (.deliver first)),
+   ((), none), ((), none), ((), none), ((), none)]
+
+theorem crash_before_and_after : Execution concrete early restart replay :=
+  .cons (Step.rxCrash rfl) (.cons (Step.rxRecover rfl) (.cons (Step.txRecover rfl)
+    (.cons (Step.receive [] [] first rfl rfl) (.cons (Step.commit [] [] first rfl rfl rfl)
+    (.cons (Step.rxCrash rfl) (.cons (Step.rxRecover rfl) (.cons (Step.retry first rfl (by decide))
+    (.cons (Step.receive [] [] first rfl rfl) .nil))))))))
+
+theorem duplicate_refused (t : State Nat) : ¬ Step replay (some (.deliver first)) t := by
+  intro h
+  cases h with
+  | commit _ _ _ _ _ hseq => cases hseq
+
+def finishLabels : List Label :=
+  [((), none), ((), none), ((), none), ((), none), ((), none), ((), some (.deliver second))]
+
+theorem successful : Execution concrete replay finishLabels doneState :=
+  .cons (Step.discard [] [] first rfl rfl (by decide))
+    (.cons (Step.retry second rfl (by decide)) (.cons (Step.duplicate second (by decide))
+    (.cons (Step.drop [second] [] second rfl) (.cons (Step.receive [] [] second rfl rfl)
+    (.cons (Step.commit [] [] second rfl rfl rfl) .nil)))))
+
+theorem projected : VisibleTrace (ideal (α := Packet Nat)) some
+    [.accept first, .accept second, .deliver first, .deliver second] :=
+  trace_inclusion ⟨initial, _, doneState, rfl,
+    (nonhead.append crash_before_and_after).append successful, rfl⟩
+
+theorem safe {s : State Nat} (h : Reachable concrete s) : s.delivered <+: s.accepted :=
+  delivered_prefix h
+
+theorem serial {w : List (Event Nat)} (h : VisibleTrace serialSystem id w) :
+    VisibleTrace ideal some w := serial_trace_inclusion h
+
+end Harmonia.Distributed.FIFO.Tests
