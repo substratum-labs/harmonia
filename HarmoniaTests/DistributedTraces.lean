@@ -521,3 +521,56 @@ theorem multiplicity_matters : ¬ Refines middle target id := by
   exact (by decide : (1 : Nat) * 3 ≠ 2 * 3) bad
 
 end Harmonia.Distributed.RandomProgress.Tests
+
+namespace Harmonia.Distributed.Tests.Weak
+open History Register Harmonia.Distributed.Weak Grow
+
+/-- A duplicate paired call breaks well-formedness even when both reads return zero. -/
+theorem duplicate_call : ¬ Sequential step 0 [oldRead, oldRead] := by
+  intro h
+  have bad := h.1.2
+  simp [Separate] at bad
+
+theorem real_time_gap : SWMR inversion ∧ Sequential step 0 inversion ∧
+    ¬ Linearizable step 0 inversion := ⟨inversion_separation.1.1, inversion_gap⟩
+
+/-- Both projections have legal views, yet neither order can serve globally. -/
+theorem incompatible_views :
+    View crossed noSource 1 [wx, ry, wy] ∧ View crossed noSource 2 [wy, rx, wx] ∧
+    ¬ Serializable (localStep step) (fun _ => 0) crossed :=
+  ⟨left_view, right_view, crossed_impossible⟩
+
+theorem wrong_source : ¬ View crossed (fun w r => w = wy ∧ r = ry) 1 [wx, ry, wy] := by
+  intro h
+  have bad := (h.2.2.2.2.1 wy).mp ⟨rfl, rfl⟩
+  contradiction
+
+theorem closed_sessions : ReadYourWrites crossed ∧ MonotonicReads crossed :=
+  ⟨read_your_writes crossed_flags (past_closed _ _),
+    monotonic_reads crossed_flags (past_closed _ _)⟩
+
+theorem stale_sessions : ReadYourWrites chain ∧ MonotonicReads chain ∧
+    Flags chain chainSource partialEdges ∧ ¬ Closed chainSource partialView :=
+  ⟨session_gap.1, session_gap.2.1, chain_flags, stale_impossible chain_flags⟩
+
+theorem repeated_delivery (s : Nat → Prop) :
+    deliver s [2,1,2] = deliver s [1,2] :=
+  delivery_eq s (by intro x; simp [or_comm, or_left_comm])
+
+/-- Sound and persistent replicas may disagree forever if a delta never arrives. -/
+theorem lost_delta :
+    Stable [1] (fun _ => empty) ∧ Stable [1] (fun _ => reserve empty 1) ∧
+    ¬ Propagates [1] (fun _ => empty) ∧
+    ¬ ∃ n : Nat, ∀ _t ≥ n, empty = reserve empty 1 := by
+  refine ⟨⟨0, by simp [empty]⟩, ⟨0, by simp [reserve, empty, join]⟩, ?_, ?_⟩
+  · intro p
+    obtain ⟨_, _, impossible⟩ := p 1 (by simp) 0
+    exact impossible
+  · rintro ⟨n, h⟩
+    have mem : reserve empty 1 1 := .inr rfl
+    exact (show empty 1 from (h n (Nat.le_refl _)).symm ▸ mem)
+
+theorem union_conflict : ¬ PreservesExclusive (@join Nat) :=
+  fun h => no_retaining_merge ⟨join, fun _ _ _ hx => hx, h⟩
+
+end Harmonia.Distributed.Tests.Weak
