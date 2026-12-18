@@ -197,3 +197,51 @@ theorem conflicting_answers : ¬ Agrees hidden (fun x a => x = a) := by
   exact Bool.noConfusion (k false rfl false rfl)
 
 end Harmonia.Distributed.Information.Tests
+
+namespace Harmonia.Distributed.History.Tests
+open Register
+
+/-- Even an identical record cannot occur twice. -/
+theorem duplicate (x : Operation) : ¬ WellFormed [x, x] := by
+  simp [WellFormed, Separate]
+
+theorem reversed : ¬ WellFormed [{ newRead with response := 0 }] := by
+  simp [WellFormed, newRead]
+
+theorem reused_endpoint : ¬ WellFormed [newRead, { oldRead with invoke := 2 }] := by
+  simp [WellFormed, Separate, newRead, oldRead]
+
+theorem client_overlap : ¬ WellFormed [writeOne, { newRead with client := 0 }] := by
+  simp [WellFormed, Separate, Before, writeOne, newRead]
+
+/-- A different client reads zero strictly after the assignment of one. -/
+def lateRead : Operation := { oldRead with invoke := 6, response := 7 }
+
+theorem stale_serializable : Serializable step 0 [writeOne, lateRead] := by
+  refine ⟨?_, [lateRead, writeOne], List.Perm.swap _ _ _, ?_, ?_⟩
+  · simp [WellFormed, Separate, writeOne, lateRead, oldRead]
+  · simp [Extends, Program, lateRead, oldRead, writeOne]
+  · exact ⟨0, ⟨rfl, rfl⟩, 1, ⟨rfl, rfl⟩, trivial⟩
+
+theorem stale_rejected : ¬ Linearizable step 0 [writeOne, lateRead] := by
+  intro h
+  have shape : SWMR [writeOne, lateRead] := by
+    refine ⟨h.1, 0, 0, ?_⟩
+    simp [writeOne, lateRead, oldRead]
+  have bad := (atomic_regular ⟨shape, h⟩).2 lateRead (by simp) rfl
+  simp [Allowed, Latest, Before, writeOne, lateRead, oldRead] at bad
+
+theorem overlap_strict : Safe 0 garbage ∧ ¬ Regular 0 garbage := garbage_separation
+
+theorem inversion_strict : Regular 0 inversion ∧ ¬ Atomic 0 inversion := inversion_separation
+
+/-- Filtering retains both calls in order across an unrelated write. -/
+theorem interleaved :
+    project 0 [newRead, { writeOne with object := 1 }, oldRead] = [newRead, oldRead] := rfl
+
+theorem reordered :
+    [1,2].Perm [2,1] ∧
+    run (fun _ x : Nat => x) 0 [1,2] ≠ run (fun _ x : Nat => x) 0 [2,1] :=
+  ⟨List.Perm.swap _ _ _, noncommuting⟩
+
+end Harmonia.Distributed.History.Tests

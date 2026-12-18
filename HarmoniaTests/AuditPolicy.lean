@@ -41,6 +41,7 @@ def sourceModule (env : Environment) (n : Name) : Name :=
   | none => env.mainModule
 
 def distributedSourceModules : Array Name := #[
+  `Harmonia.Distributed.History, `Harmonia.Distributed.Register,
   `Harmonia.Distributed.FIFO,
   `Harmonia.Distributed.Information,
   `Harmonia.Distributed, `Harmonia.Distributed.Membership,
