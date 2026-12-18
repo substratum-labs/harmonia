@@ -162,7 +162,7 @@ theorem hide_trace_iff (f : A → Bool) (v : List A) :
     exact ⟨s, w, t, hi, path, L.hide_external f w⟩
 
 /-- A strong forward simulation matches every action, including private actions,
-with exactly one step under an identical signature. -/
+with a single target step under the same signature. The successor need not be unique. -/
 structure Simulation (X : IOA U A) where
   same : L.roles = X.roles
   rel : S → U → Prop

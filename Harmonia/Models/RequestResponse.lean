@@ -197,7 +197,10 @@ private theorem ordered {I O : Type} {a b : Op I O} {ys : List (Op I O)}
       subst x
       have tail := ((List.Perm.swap a b []).trans perm).cons_inv.singleton_eq
       subst xs
-      exact False.elim ((List.pairwise_cons.mp ord).1 a List.mem_cons_self before)
+      -- Extends forbids a later list entry from preceding the head in real time.
+      have noEarlier : ∀ z ∈ [a], ¬ Before z b := (List.pairwise_cons.mp ord).1
+      have notBefore : ¬ Before a b := noEarlier a List.mem_cons_self
+      exact False.elim (notBefore before)
 
 /-- Real time rules out moving the successful stale call ahead of the transfer. -/
 theorem strict_impossible : ¬ Linearizable (spec .strict) ready (race .accepted) := by

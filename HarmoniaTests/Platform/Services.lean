@@ -112,3 +112,16 @@ example (t : State Node Bool Unit Unit Bool) :
 
 end Delivery
 end HarmoniaTests.Platform.Services
+
+namespace HarmoniaTests.Platform.Services
+
+open Harmonia.Distributed.History
+
+/-- A completed earlier call rules out a replay in reverse order. -/
+theorem reverse_excluded {I O : Type} (a b : Op I O) (h : Before a b) :
+    ¬ Extends Before [b, a] := by
+  intro ord
+  have neg : ∀ z ∈ [a], ¬ Before z b := (List.pairwise_cons.mp ord).1
+  exact neg a List.mem_cons_self h
+
+end HarmoniaTests.Platform.Services
