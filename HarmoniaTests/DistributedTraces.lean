@@ -147,3 +147,53 @@ theorem serial {w : List (Event Nat)} (h : VisibleTrace serialSystem id w) :
     VisibleTrace ideal some w := serial_trace_inclusion h
 
 end Harmonia.Distributed.FIFO.Tests
+
+namespace Harmonia.Distributed.Information.Tests
+
+def visible := SameView (id : Bool → Bool) Eq
+def hidden := SameView (fun _ : Bool => ()) Eq
+
+theorem hidden_equivalence : Equivalence hidden :=
+  sameView_equivalence _ ⟨Eq.refl, Eq.symm, Eq.trans⟩
+
+theorem strict_refinement : Refines visible hidden ∧ ¬ Refines hidden visible := by
+  refine ⟨refines_iff_knows.mpr (fun _ _ k y _ => k y rfl), ?_⟩
+  intro h
+  have k : Knows visible (fun y => true = y) true := fun _ e => e
+  exact Bool.noConfusion (h.knows k false rfl)
+
+theorem no_successors :
+    ∃ P : Bool → Prop, Knows (fun _ _ => False) P true ∧ ¬ P true :=
+  ⟨fun _ => False, fun _ e => e, fun h => h⟩
+
+/-- Only the true world decides, even though both worlds have the same view. -/
+def decides (x a : Bool) : Prop := x = true ∧ a = true
+
+theorem compatible : Agrees hidden decides :=
+  agrees_of_view (view := fun _ : Bool => ()) (E := Eq) (rule := fun _ a => a = true)
+    (fun _ _ e => e) (fun _ _ d => d.2) (fun _ _ _ _ _ ha hb => ha.trans hb.symm)
+
+theorem compatibility_without_existence :
+    decides true true ∧ Knows hidden (fun y => ∀ b, decides y b → true = b) true ∧
+    ¬ Knows hidden (fun y => ∃ b, decides y b) true := by
+  refine ⟨⟨rfl, rfl⟩, agrees_iff_knows.mp compatible ⟨rfl, rfl⟩, ?_⟩
+  intro k
+  obtain ⟨_, e, _⟩ := k false rfl
+  exact Bool.noConfusion e
+
+theorem necessary_but_unknown :
+    (∀ x a, decides x a → x = a) ∧ ¬ Knows hidden (fun y => y = true) true :=
+  ⟨fun _ _ d => d.1.trans d.2.symm, fun k => Bool.noConfusion (k false rfl)⟩
+
+theorem visible_precondition {x a : Bool} (d : decides x a) :
+    Knows visible (fun y => y = a) x :=
+  knows_precondition (D := decides) (Q := fun b y => y = b)
+    (fun x y _ e h => ⟨(show x = y from e).symm.trans h.1, h.2⟩)
+    (fun _ _ h => h.1.trans h.2.symm) d
+
+theorem conflicting_answers : ¬ Agrees hidden (fun x a => x = a) := by
+  intro h
+  have k := agrees_iff_knows.mp h (x := true) rfl
+  exact Bool.noConfusion (k false rfl false rfl)
+
+end Harmonia.Distributed.Information.Tests
