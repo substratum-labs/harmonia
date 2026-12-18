@@ -4,3 +4,5 @@ import Harmonia.Distributed.FIFO
 import Harmonia.Distributed.Information
 import Harmonia.Distributed.History
 import Harmonia.Distributed.Register
+import Harmonia.Distributed.Ballots
+import Harmonia.Distributed.Coordination

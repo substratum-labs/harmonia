@@ -245,3 +245,61 @@ theorem reordered :
   ⟨List.Perm.swap _ _ _, noncommuting⟩
 
 end Harmonia.Distributed.History.Tests
+
+namespace Harmonia.Distributed.Ballots.Tests
+variable {N V : Type} {l : Log N V} {P A : List N → Prop}
+
+/-- A promise cannot hide a lower acceptance by placing it at the reply instant. -/
+theorem simultaneous_vote {p : List N} {n : N} {x y : V} (r : Prepare l p 7 y)
+    (mem : n ∈ p) : ¬ l.vote n 6 x (r.time n) := by
+  intro vote
+  exact (by decide : ¬ 7 ≤ 6) (r.promise n mem 6 x _ vote (Nat.le_refl _))
+
+/-- A silent reply at an intersection rules out the alleged lower decision. -/
+theorem silent_intersection {p : List N} {x y : V} (r : Prepare l p 8 y)
+    (hp : P p) (cross : Cross P A) (silent : ∀ n ∈ p, r.reply n = none) :
+    ¬ Chosen A l 2 x := by
+  rintro ⟨a, ha, _, votes⟩
+  obtain ⟨n, hn, mem⟩ := cross p a hp ha
+  obtain ⟨_, vote⟩ := votes n mem
+  obtain ⟨_, _, rep, _⟩ := r.covers hn vote (by decide)
+  rw [silent n hn] at rep
+  contradiction
+
+theorem split_without_overlap : ∃ (P A : List Bool → Prop) (h : Log Bool Bool),
+    Valid P h ∧ ¬ Cross P A ∧ Chosen A h 0 false ∧ Chosen A h 1 true := split_decisions
+
+theorem same_phase_disjoint : ∃ (P A : List (Bool × Bool) → Prop),
+    Cross P A ∧ DisjointPair P ∧ DisjointPair A := grid_quorums
+
+theorem later_proposal_bound {h : Log Nat V} {x y : V} (valid : Valid (Majority [0,1,2] 1)
+    h) (chosen : Chosen (Majority [0,1,2] 1) h 1 x)
+    (proposal : h.proposal 99 y) : y = x :=
+  later valid (majority_cross (by decide)) chosen (by decide) proposal
+
+/-- A completely empty history authorizes neither conclusion. -/
+theorem absent_votes (A : List Nat → Prop) :
+    let logs : Unit → Log Nat Bool := fun _ => ⟨fun _ _ => False, fun _ _ _ _ => False⟩
+    ¬ Commit A logs ∧ ¬ Abort A logs := by
+  intro logs
+  have absent : ∀ b v, ¬ Chosen A (logs ()) b v := by
+    rintro b v ⟨a, _, ne, votes⟩
+    obtain ⟨n, hn⟩ := List.exists_mem_of_ne_nil a ne
+    obtain ⟨_, bad⟩ := votes n hn
+    exact bad
+  exact unresolved (i := ()) (fun b => absent b true) (fun _ b => absent b false)
+
+theorem repaired_read {D : Tags.Store N} (m : Tags.Durable D) (i : Cross P A)
+    (r : Tags.Read P A D 0 4 10) (q : Tags.Query P D 5 9) : False :=
+  (by decide : ¬ 10 ≤ 9) (Tags.read_query m i r q (by decide))
+
+theorem unprotected_read : ∃ (Q : List Nat → Prop) (D : Tags.Store Nat),
+    Cross Q Q ∧ Tags.Durable D ∧ Tags.Query Q D 0 1 ∧ Tags.Query Q D 1 0 ∧
+    ¬ Tags.Publish Q D 0 1 := Tags.without_write_back
+
+theorem stale_request :
+    let s := Fencing.recover (Fencing.crash (Fencing.applyRequest ⟨2,0,.running⟩ 5))
+    s.durable = 5 ∧ Fencing.applyRequest s 4 = s ∧ Fencing.Allows s 5 := by
+  exact ⟨rfl, rfl, rfl, Nat.le_refl _⟩
+
+end Harmonia.Distributed.Ballots.Tests
