@@ -44,6 +44,7 @@ def distributedSourceModules : Array Name := #[
   `Harmonia.Distributed.Ballots, `Harmonia.Distributed.Coordination,
   `Harmonia.Distributed.History, `Harmonia.Distributed.Register,
   `Harmonia.Distributed.FIFO,
+  `Harmonia.Distributed.FIFOProgress, `Harmonia.Distributed.FIFORecovery,
   `Harmonia.Distributed.Information,
   `Harmonia.Distributed, `Harmonia.Distributed.Membership,
   `Harmonia.Distributed.Protocol, `Harmonia.Distributed.Network,

@@ -303,3 +303,92 @@ theorem stale_request :
   exact ⟨rfl, rfl, rfl, Nat.le_refl _⟩
 
 end Harmonia.Distributed.Ballots.Tests
+
+
+namespace Harmonia.Distributed.Tests.FIFOProgress
+open Harmonia.Foundation Harmonia.Distributed.FIFO Harmonia.Distributed.FIFO.Progress
+
+/-- The second copy must be delivered after one predecessor. -/
+theorem equal_payloads :
+    ∃ r : QueueRun Nat, r.queue 0 = [] ∧ ReceiveFair r ∧
+      r.event 0 = some (.accept 7) ∧ r.event 1 = some (.accept 7) ∧
+      ∃ u > 1, r.event u = some (.deliver 7) ∧ received r u = 1 := by
+  have h : Execution ideal [] [((), .accept 7), ((), .accept 7)] [7,7] :=
+    .cons QueueStep.accept (.cons QueueStep.accept .nil)
+  obtain ⟨r, start, f, events⟩ := fair_extension h
+  have a : r.event 0 = some (.accept 7) := events 0 ((), .accept 7) rfl
+  have b : r.event 1 = some (.accept 7) := events 1 ((), .accept 7) rfl
+  obtain ⟨u, le, act, count⟩ := queue_delivery r f 1 7 b
+  have s := r.legal 0
+  simp [a, start] at s
+  generalize eq : r.queue 1 = q at s
+  cases s
+  exact ⟨r, start, f, a, b, u, le, act, by simpa [eq, received, a] using count⟩
+
+/-- Local scheduling cannot compensate for a lossy link. -/
+theorem loss_boundary : ∃ r : Run Nat, Stable r ∧ RetryFair r ∧ CommitFair r ∧
+    ¬ LinkFair r ∧ (r.state 1).accepted = [⟨0,7⟩] ∧
+    ∀ t, (r.state t).delivered = [] := endless_loss 7
+
+private def packet : Packet Nat := ⟨0,7⟩
+
+private def copies : Nat → List (Packet Nat)
+  | 0 => []
+  | n+1 => copies n ++ [packet]
+
+private def state : Nat → FIFO.State Nat
+  | 0 => initial
+  | 1 => ⟨[packet], [], [packet], [], true, true⟩
+  | 2 => ⟨[packet], [], [], [packet], true, true⟩
+  | 3 => ⟨[packet], [packet], [], [], true, true⟩
+  | 4 => ⟨[packet], [packet], [packet], [], true, true⟩
+  | n+5 => ⟨[packet], [packet], copies n, [packet], true, true⟩
+
+private def successful : Run Nat where
+  state := state
+  event := fun t => match t with
+    | 0 => some (.accept packet)
+    | 2 => some (.deliver packet)
+    | _ => none
+  start := rfl
+  legal := by
+    intro t
+    match t with
+    | 0 => exact Step.accept 7 rfl
+    | 1 => exact Step.receive [] [] packet rfl rfl
+    | 2 => exact Step.commit [] [] packet rfl rfl rfl
+    | 3 => exact Step.retry packet rfl (.head _)
+    | 4 => exact Step.receive [] [] packet rfl rfl
+    | _+5 => exact Step.retry packet rfl (.head _)
+
+/-- A stale staged copy and unbounded retries coexist with all fairness
+conditions. The old sequence can never commit a second time. -/
+theorem fair_stale_copy : ∃ r : Run Nat, Stable r ∧ RetryFair r ∧ LinkFair r ∧
+    CommitFair r ∧ (r.state 1).accepted = [packet] ∧
+    ∀ n, (r.state (n+5)).delivered = [packet] := by
+  refine ⟨successful, ⟨5, ?_⟩, ?_, ?_, ?_, rfl, fun _ => rfl⟩
+  · intro u le
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le le
+    rw [Nat.add_comm]
+    exact ⟨rfl, rfl⟩
+  · intro t p mem
+    have h := (histories successful (show t ≤ t+5 by omega)).1.subset mem
+    have eq : p = packet := List.mem_singleton.mp h
+    subst p
+    exact ⟨t+5, by omega, .inr (.inl (Nat.le_refl 1))⟩
+  · intro t p _
+    by_cases eq : p = packet
+    · subst p
+      exact .inl ⟨t+5, by omega, .head _⟩
+    · refine .inr ⟨t+5, by omega, ?_⟩
+      intro u le act
+      have h := (histories successful (show u ≤ u+5 by omega)).1.subset act.2.1
+      exact eq (List.mem_singleton.mp h)
+  · intro t p
+    refine ⟨t+5, by omega, .inl ?_⟩
+    rintro ⟨_, mem, next⟩
+    have eq : p = packet := List.mem_singleton.mp mem
+    subst p
+    cases next
+
+end Harmonia.Distributed.Tests.FIFOProgress
