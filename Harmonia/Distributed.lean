@@ -8,3 +8,5 @@ import Harmonia.Distributed.History
 import Harmonia.Distributed.Register
 import Harmonia.Distributed.Ballots
 import Harmonia.Distributed.Coordination
+import Harmonia.Distributed.Timing
+import Harmonia.Distributed.CommitProgress

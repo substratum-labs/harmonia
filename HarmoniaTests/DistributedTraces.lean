@@ -392,3 +392,75 @@ theorem fair_stale_copy : ∃ r : Run Nat, Stable r ∧ RetryFair r ∧ LinkFair
     cases next
 
 end Harmonia.Distributed.Tests.FIFOProgress
+
+namespace Harmonia.Distributed.Tests.Timing
+open Harmonia.Distributed.Timing
+
+theorem accurate_at_bound : ∃ t, ∀ u ≥ t, ¬ Suspect periodic id 3 u :=
+  eventual_accuracy periodic_bounds (e := 0) (fun _ => ⟨Nat.le_refl _, Nat.le_refl _⟩)
+
+theorem one_tick_short : ¬ ∃ t, ∀ u ≥ t, ¬ Suspect periodic id 2 u := by
+  rintro ⟨t, h⟩
+  exact h (4 * t + 3) (by omega) (recurring_suspicion t)
+
+/-- Equality of the margin allows simultaneous physical events. -/
+theorem touching_windows :
+    Bounded (fun t => t - 2) 2 ∧ Bounded (fun t => t + 3) 3 ∧
+    12 - 2 ≤ 10 ∧ 15 ≤ 12 + 3 :=
+  ⟨fun t => ⟨Nat.le_trans (Nat.sub_le t 2) (Nat.le_add_right t 2),
+    (Nat.sub_le_iff_le_add).mp (Nat.le_refl _)⟩,
+   fun t => ⟨Nat.le_refl _, Nat.le_trans (Nat.le_add_right t 3)
+     (Nat.le_add_right (t + 3) 3)⟩, by decide, by decide⟩
+
+/-- The sender stops after tick zero, but copies arrive forever. -/
+def replay : Heartbeats where
+  send s := s = 0
+  receive s _ := s = 0
+  causal s r h := ⟨h, by omega⟩
+
+theorem replay_defeats_expiry (timeout : Nat) :
+    (∀ s, replay.send s → s < 1) ∧ ∀ t, ¬ Suspect replay id timeout t := by
+  constructor
+  · intro s hs
+    change s = 0 at hs
+    omega
+  · intro t suspect
+    exact Nat.not_lt_of_ge (Nat.le_add_right t timeout) (suspect 0 t rfl (Nat.le_refl _))
+
+/-- A single delayed packet resets expiry even long after the crash. -/
+def late : Heartbeats where
+  send s := s = 0
+  receive s r := s = 0 ∧ r = 100
+  causal s r h := ⟨h.1, by omega⟩
+
+theorem late_reset : Suspect late id 5 99 ∧ ¬ Suspect late id 5 105 ∧
+    Suspect late id 5 106 := by
+  unfold Suspect
+  simp only [late, id]
+  exact ⟨fun _ _ h le => by omega, fun h => by
+    have := h 0 100 ⟨rfl, rfl⟩ (by decide)
+    omega, fun _ _ h _ => by omega⟩
+
+end Harmonia.Distributed.Tests.Timing
+
+namespace Harmonia.Distributed.Tests.CommitProgress
+open Harmonia.Distributed.CommitProgress
+
+def live : Schedule := { interrupted with alive := fun _ => True }
+
+theorem mixed_votes_abort : ∃ t, ∀ u ≥ t, ∀ i, Outcome live id i u false :=
+  termination live id
+    ⟨interrupted_fair.votes, interrupted_fair.inbound,
+      interrupted_fair.coordinator, interrupted_fair.outbound⟩ (fun _ => trivial)
+
+theorem no_commit_with_veto (r : Schedule) (i : Bool) (t : Nat) :
+    ¬ Outcome r id i t true := by
+  intro h
+  cases outcome_valid h
+
+theorem crash_after_collection (t : Nat) (i b : Bool) :
+    Collected interrupted (fun _ => true) i 2 true ∧
+    ¬ Outcome interrupted (fun _ => true) i t b :=
+  ⟨interrupted_collected i, interrupted_waits t i b⟩
+
+end Harmonia.Distributed.Tests.CommitProgress
