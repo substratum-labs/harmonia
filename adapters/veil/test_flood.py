@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -54,6 +55,21 @@ class Boundary(unittest.TestCase):
                 flood.prefix(Path.cwd())
         with self.assertRaises(ValueError):
             flood.replay(None, (True, False, "0\n#check Nat", 1))
+
+    def test_saved_input(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(flood, "replay") as check:
+            p = Path(tmp)/"saved"
+            p.write_bytes(self.trace)
+            result = flood.replay_saved(p, Path(tmp))
+            self.assertEqual(result["decisions"], (0, 1))
+            check.assert_called_once_with(Path(tmp), (True, False, 0, 1))
+            for bad in (b"", b"extra\n" + self.trace, self.trace + b"!", b"x" * (flood.LIMIT+1),
+                        self.trace.replace(b"early.lean",b"normal.lean"),
+                        self.trace.replace(b"round = 1",b"round = 2")):
+                p.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    flood.replay_saved(p, Path(tmp))
+            self.assertEqual(check.call_count, 1)
 
     def test_process_limits(self):
         for source, limit in [("import time; time.sleep(5)", 0.1),

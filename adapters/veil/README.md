@@ -39,7 +39,20 @@ the existing singleton/default claim for these inputs. The rules can differ
 on other views. Neither theorem verifies Veil, the decoder or a general
 correspondence between systems.
 
-Only a successful pair and local replay produce a JSON report. Other output
+To save a checked diagnostic and replay it on a machine with only the
+Harmonia toolchain, use the following commands after building the module.
+
+```sh
+python3 -B adapters/veil/flood.py "$VEIL_ROOT" --save-early early.log
+python3 -B adapters/veil/flood.py --replay early.log
+```
+
+The save option never overwrites an existing file. Offline input loses
+only the temporary directory on the first diagnostic line. A matching
+diagnostic can be manufactured. Successful replay establishes the
+projected witness independently of its origin.
+
+Live mode requires both queries and local replay before reporting results. Other output
 formats, traces, statuses, stderr, timeouts (120 seconds per process) and
 output over 64 KiB fail with a nonzero exit. No raw diagnostic becomes Lean
 source. The tool has no service or deployment integration.

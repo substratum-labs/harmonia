@@ -134,7 +134,27 @@ example : earlyClaim.Counterexample := projectedCounterexample {args} (by decide
         raise ValueError("local Lean replay failed")
 
 
-def check(root, directory):
+def replay_saved(source, directory):
+    """A saved diagnostic is an untrusted claim, never an attestation of origin."""
+    with source.open("rb") as file:
+        raw = file.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("oversized trace")
+    # The transient work directory is not part of the mathematical claim.
+    # Strip only a filename on the first line. Compare every remaining byte.
+    label, sep, _ = raw.partition(b":249:0: error:")
+    if not sep or not label or any(byte < 32 or byte == 127 for byte in label):
+        raise ValueError("invalid diagnostic")
+    if label.split(b"/")[-1] not in (b"early.lean", b"Early.lean"):
+        raise ValueError("unsupported trace")
+    witness = decode("early", Path("early.lean"), 1, b"early.lean" + raw[len(label):])
+    replay(directory, witness)
+    return {"scope": "one round, three nodes, inputs 1 1 0, crash of node 2",
+            "result": "projected minimum disagreement checked",
+            "sends_to_survivors": witness[:2], "decisions": witness[2:]}
+
+
+def check(root, directory, save=None):
     body = prefix(root)
     ext = {"darwin": "dylib", "linux": "so"}.get(sys.platform)
     if not ext:
@@ -157,6 +177,9 @@ def check(root, directory):
             entry.update(result="limited external report: no violation", explored=578)
         else:
             replay(directory, witness)
+            if save is not None:
+                with save.open("xb") as file:
+                    file.write(b"early.lean" + result[1][len(str(path).encode()):])
             entry.update(result="projected one-round minimum disagreement checked",
                          sends_to_survivors=witness[:2], decisions=witness[2:])
         report[query] = entry
@@ -165,10 +188,19 @@ def check(root, directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("veil", type=Path, help="trusted prebuilt Veil checkout")
+    parser.add_argument("veil", type=Path, nargs="?", help="trusted prebuilt Veil checkout")
+    parser.add_argument("--save-early", type=Path, help="write a new diagnostic file after replay")
+    parser.add_argument("--replay", type=Path, help="check a saved early diagnostic without Veil")
     options = parser.parse_args()
+    if (options.veil is None) == (options.replay is None) or (options.replay and options.save_early):
+        parser.error("supply a checkout or --replay FILE")
     try:
         with tempfile.TemporaryDirectory() as work:
-            print(json.dumps(check(options.veil.resolve(), Path(work).resolve()), indent=2))
+            directory = Path(work).resolve()
+            report = (replay_saved(options.replay, directory) if options.replay
+                      else check(options.veil.resolve(), directory, options.save_early))
+            print(json.dumps(report, indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
-        sys.exit(f"unknown: {error}")
+        kind = "unsupported" if str(error).startswith("unsupported") else "unknown"
+        print(json.dumps({"result": kind, "reason": str(error)}), file=sys.stderr)
+        sys.exit(2 if kind == "unsupported" else 1)
