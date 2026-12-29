@@ -2,7 +2,7 @@ import Harmonia.CS.Refinement
 
 namespace HarmoniaTests.Platform.Simulation
 
-open Harmonia.Foundation
+open Harmonia.CS
 
 universe u v w x y z r
 

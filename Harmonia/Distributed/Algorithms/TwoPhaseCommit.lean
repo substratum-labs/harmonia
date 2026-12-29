@@ -8,7 +8,7 @@ open Distributed Distributed.Core
 /-- Recorded outcomes agree for one transaction, and a commit requires a
 durable affirmative vote from every member. Outcomes may still be absent. -/
 theorem transaction_safety {N : Type} [DecidableEq N] (c : Config N) (coord : Member c)
-    (fp : FaultProfile) {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s)
+    (fp : FaultProfile) {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s)
     (tx : Nat) :
     DecisionTask.Agreement (fun n => (s.nodes n).durable.outcome tx) ∧
     ∀ n, (s.nodes n).durable.outcome tx = some true →

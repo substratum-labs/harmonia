@@ -1,4 +1,4 @@
-import Harmonia.Core.TransitionSystem
+import Harmonia.CS.Dynamics.TransitionSystem
 
 /-! Action ownership and enabledness at a component boundary. -/
 
@@ -28,7 +28,7 @@ def ExternallySupplied (roles : RoleMap A) (a : A) : Prop :=
   roles a = .input
 
 /-- Enabledness depends on the current state and the step relation alone. -/
-def Enabled (T : Foundation.TransitionSystem S A O) (s : S) (a : A) : Prop :=
+def Enabled (T : CS.TransitionSystem S A O) (s : S) (a : A) : Prop :=
   ∃ o t, T.step s a o t
 
 /-- Shared names have at most one producer. Internal names must be private on both sides. -/

@@ -35,3 +35,11 @@ The adapters have independent imports. Neither is part of the main package.
 The tests print axiom dependencies. The kernel and fiber equivalences are
 axiom-free. The total-rule theorem inherits `Classical.choice` from Mathlib's
 `Function.factorsThrough_iff`, and CSLib's `OmegaExecution` itself depends on it.
+
+## Probability on bit tapes
+
+The Mathlib phase also builds `HarmoniaProbability`. Given a probability
+measure on infinite bit tapes, `Law.ofMeasure` uses its null events.
+`almostSureProgress_iff_ae` keeps the scheduler outside the almost-everywhere
+quantifier. The countable intersection theorem needs a countable index type.
+This adapter does not assume independent draws or prove a termination bound.

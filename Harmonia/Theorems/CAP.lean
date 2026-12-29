@@ -1,4 +1,4 @@
-import Harmonia.Core.Execution
+import Harmonia.CS.Execution.Finite
 
 /-! A partitioned, asynchronous two-component register model. A local silent
 step can stand for any finite internal computation. A completed operation is
@@ -36,15 +36,15 @@ structure Partition (N : Type u) where
 /-- Each side has only its own state and transitions. Cross-cut messages have
 no delivery rule; arbitrary local silent steps model asynchronous delay. -/
 structure Protocol (V : Type u) (S₁ : Type v) (S₂ : Type w) where
-  left : Foundation.TransitionSystem S₁ (LocalAction V) Unit
-  right : Foundation.TransitionSystem S₂ (LocalAction V) Unit
+  left : CS.TransitionSystem S₁ (LocalAction V) Unit
+  right : CS.TransitionSystem S₂ (LocalAction V) Unit
   initialLeft : S₁
   initialRight : S₂
   left_init : left.init initialLeft
   right_init : right.init initialRight
 
 def partitionSystem (cut : Partition N) (p : Protocol V S₁ S₂) :
-    Foundation.TransitionSystem (S₁ × S₂) (Side × LocalAction V) Unit where
+    CS.TransitionSystem (S₁ × S₂) (Side × LocalAction V) Unit where
   init s := p.left.init s.1 ∧ p.right.init s.2
   step s a o t :=
     cut.g1 ≠ [] ∧ cut.g2 ≠ [] ∧ (∀ n, n ∈ cut.g1 → n ∉ cut.g2) ∧
@@ -56,33 +56,33 @@ def tag (side : Side) (xs : List (LocalAction V × Unit)) :
   xs.map (fun x => ((side, x.1), x.2))
 
 theorem lift_left (cut : Partition N) (p : Protocol V S₁ S₂) (r : S₂)
-    (h : Foundation.Execution p.left s xs t) :
-    Foundation.Execution (partitionSystem cut p) (s, r) (tag .left xs) (t, r) := by
+    (h : CS.Execution p.left s xs t) :
+    CS.Execution (partitionSystem cut p) (s, r) (tag .left xs) (t, r) := by
   induction h with
   | nil => exact .nil
   | @cons s a o m labels t hs _ ih =>
     simp only [tag, List.map_cons]
-    exact Foundation.Execution.cons (m := (m, r))
+    exact CS.Execution.cons (m := (m, r))
       ⟨cut.left_nonempty, cut.right_nonempty, cut.disjoint,
         Or.inl ⟨rfl, rfl, hs⟩⟩ ih
 
 theorem lift_right (cut : Partition N) (p : Protocol V S₁ S₂) (l : S₁)
-    (h : Foundation.Execution p.right s xs t) :
-    Foundation.Execution (partitionSystem cut p) (l, s) (tag .right xs) (l, t) := by
+    (h : CS.Execution p.right s xs t) :
+    CS.Execution (partitionSystem cut p) (l, s) (tag .right xs) (l, t) := by
   induction h with
   | nil => exact .nil
   | @cons s a o m labels t hs _ ih =>
     simp only [tag, List.map_cons]
-    exact Foundation.Execution.cons (m := (l, m))
+    exact CS.Execution.cons (m := (l, m))
       ⟨cut.left_nonempty, cut.right_nonempty, cut.disjoint,
         Or.inr ⟨rfl, rfl, hs⟩⟩ ih
 
 /-- G2's identical local trace remains possible after any G1 trace. This is
 the local indistinguishability fact used in the impossibility argument. -/
 theorem partition_replay (cut : Partition N) (p : Protocol V S₁ S₂)
-    (hw : Foundation.Execution p.left p.initialLeft writes leftEnd)
-    (hr : Foundation.Execution p.right p.initialRight reads rightEnd) :
-    Foundation.Execution (partitionSystem cut p) (p.initialLeft, p.initialRight)
+    (hw : CS.Execution p.left p.initialLeft writes leftEnd)
+    (hr : CS.Execution p.right p.initialRight reads rightEnd) :
+    CS.Execution (partitionSystem cut p) (p.initialLeft, p.initialRight)
       (tag .left writes ++ tag .right reads) (leftEnd, rightEnd) := by
   exact (lift_left cut p p.initialRight hw).append (lift_right cut p leftEnd hr)
 
@@ -115,7 +115,7 @@ theorem globalCompleted_append (xs ys : List ((Side × LocalAction V) × Unit)) 
     cases action <;> simp [globalCompleted, ih]
 
 /-- Sequential specification of a single register. -/
-def register (V : Type u) : Foundation.TransitionSystem V (Op V) (Resp V) where
+def register (V : Type u) : CS.TransitionSystem V (Op V) (Resp V) where
   init _ := True
   step before op response after :=
     (∃ value, op = .write value ∧ response = .ok ∧ after = value) ∨
@@ -126,17 +126,17 @@ witness in its observed order. This is a strong atomicity condition: in
 particular it preserves the real-time order of nonoverlapping operations. -/
 def Linearizable (cut : Partition N) (p : Protocol V S₁ S₂) (initial : V) : Prop :=
   ∀ {labels finalState},
-    Foundation.Execution (partitionSystem cut p) (p.initialLeft, p.initialRight)
+    CS.Execution (partitionSystem cut p) (p.initialLeft, p.initialRight)
       labels finalState →
-    ∃ final, Foundation.Execution (register V) initial
+    ∃ final, CS.Execution (register V) initial
       (globalCompleted labels) final
 
 /-- Finite traces complete the specified requests with the specified response
 shape. The read trace begins in G2's unchanged initial state. -/
 def FiniteAvailable (p : Protocol V S₁ S₂) (value : V) : Prop :=
-  (∃ xs leftEnd, Foundation.Execution p.left p.initialLeft xs leftEnd ∧
+  (∃ xs leftEnd, CS.Execution p.left p.initialLeft xs leftEnd ∧
     completed xs = [(.write value, .ok)]) ∧
-  (∃ ys rightEnd answer, Foundation.Execution p.right p.initialRight ys rightEnd ∧
+  (∃ ys rightEnd answer, CS.Execution p.right p.initialRight ys rightEnd ∧
     completed ys = [(.read, .val answer)])
 
 def ValidResponse : Op V → Resp V → Prop
@@ -148,11 +148,11 @@ def ValidResponse : Op V → Resp V → Prop
 a finite local trace completes that request with a correctly shaped response.
 The trace may contain arbitrarily many silent steps. -/
 def Available (p : Protocol V S₁ S₂) : Prop :=
-  (∀ s, Foundation.Reachable p.left s → ∀ op,
-    ∃ xs t response, Foundation.Execution p.left s xs t ∧
+  (∀ s, CS.Reachable p.left s → ∀ op,
+    ∃ xs t response, CS.Execution p.left s xs t ∧
       completed xs = [(op, response)] ∧ ValidResponse op response) ∧
-  (∀ s, Foundation.Reachable p.right s → ∀ op,
-    ∃ xs t response, Foundation.Execution p.right s xs t ∧
+  (∀ s, CS.Reachable p.right s → ∀ op,
+    ∃ xs t response, CS.Execution p.right s xs t ∧
       completed xs = [(op, response)] ∧ ValidResponse op response)
 
 theorem available_implies_finite (p : Protocol V S₁ S₂) (value : V)
@@ -170,7 +170,7 @@ theorem available_implies_finite (p : Protocol V S₁ S₂) (value : V)
   | val _ => exact False.elim hwValid
 
 private theorem initial_read {V : Type u} {initial answer final : V}
-    (h : Foundation.Execution (register V) initial
+    (h : CS.Execution (register V) initial
       [(.read, .val answer)] final) : answer = initial := by
   cases h with
   | cons hs tail =>
@@ -179,7 +179,7 @@ private theorem initial_read {V : Type u} {initial answer final : V}
     · cases hr; rfl
 
 private theorem write_then_read {V : Type u} {initial written answer final : V}
-    (h : Foundation.Execution (register V) initial
+    (h : CS.Execution (register V) initial
       [(.write written, .ok), (.read, .val answer)] final) :
     answer = written := by
   cases h with

@@ -1,5 +1,5 @@
 import Harmonia.Distributed.Network
-import Harmonia.Core.Invariant
+import Harmonia.CS.Dynamics.Invariant
 namespace Harmonia.Distributed
 universe u
 structure State (M D V L P : Type u) where
@@ -61,7 +61,7 @@ inductive Step (c : Config N) (p : Protocol (Member c) D V L P C K) (f : FaultPr
         ⟨setNode s.nodes actor ⟨(s.nodes actor).durable,p.recover (s.nodes actor).durable,.running⟩,s.pending,s.next⟩
 
 def system (c : Config N) (p : Protocol (Member c) D V L P C K) (f : FaultProfile) :
-    Foundation.TransitionSystem (State (Member c) D V L P) (Label (Member c) L P C K) (Label (Member c) L P C K) where
+    CS.TransitionSystem (State (Member c) D V L P) (Label (Member c) L P C K) (Label (Member c) L P C K) where
   init s := s.pending = [] ∧ s.next = 0 ∧ ∀ m,
     (s.nodes m).status = .running ∧ p.initial m (s.nodes m).durable (s.nodes m).volatile
   step s a o t := Step c p f s a t ∧ o = a

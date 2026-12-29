@@ -71,7 +71,7 @@ def Normal (h : History State Call Reply) :=
 
 /-- An implementation that never accepts a commit cannot realize normal service,
 even if it admits reads and explicit refusals. -/
-theorem reject_all {T : Foundation.TransitionSystem State Call Reply}
+theorem reject_all {T : CS.TransitionSystem State Call Reply}
     (reject : ∀ s g t, ¬ T.step s (.worker (.commit g)) .accepted t) :
     ¬ ∃ h, h.Valid T ∧ Normal h := by
   rintro ⟨h, valid, normal⟩

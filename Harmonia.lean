@@ -1,10 +1,10 @@
 -- Generic transition systems, executions, invariants, and refinement.
-import Harmonia.Core.TransitionSystem
-import Harmonia.Core.Execution
-import Harmonia.Core.Invariant
-import Harmonia.Core.Refinement
-import Harmonia.Core.Projection
-import Harmonia.Core.WeakSimulation
+import Harmonia.CS.Dynamics.TransitionSystem
+import Harmonia.CS.Execution.Finite
+import Harmonia.CS.Dynamics.Invariant
+import Harmonia.CS.Simulation.Forward
+import Harmonia.CS.Behavior.Projection
+import Harmonia.CS.Simulation.Weak
 
 -- Distributed semantics and certified distributed systems theorems.
 import Harmonia.Distributed

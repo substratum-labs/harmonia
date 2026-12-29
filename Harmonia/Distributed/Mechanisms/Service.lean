@@ -1,8 +1,8 @@
-import Harmonia.Core.Projection
+import Harmonia.CS.Behavior.Projection
 
 namespace Harmonia.Distributed.Mechanisms
 
-open Foundation
+open CS
 
 /-- Every finite visible word of the provider satisfies the service contract.
 The provider may hide steps and need not realize every permitted word. -/

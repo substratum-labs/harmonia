@@ -2,7 +2,7 @@ import Harmonia.CS.Control
 
 namespace HarmoniaTests.Platform.Control
 
-open Harmonia.CS Harmonia.Composition Harmonia.Distributed.Information
+open Harmonia.CS Harmonia.Composition Harmonia.CS.Information
 
 universe u v w
 

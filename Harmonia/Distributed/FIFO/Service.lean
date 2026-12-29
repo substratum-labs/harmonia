@@ -1,4 +1,4 @@
-import Harmonia.Core.Projection
+import Harmonia.CS.Behavior.Projection
 
 namespace Harmonia.Distributed.FIFO
 
@@ -12,11 +12,11 @@ inductive QueueStep : List α → Event α → List α → Prop where
   | accept : QueueStep q (.accept x) (q ++ [x])
   | deliver : QueueStep (x :: q) (.deliver x) q
 
-def ideal : Foundation.TransitionSystem (List α) Unit (Event α) :=
+def ideal : CS.TransitionSystem (List α) Unit (Event α) :=
   ⟨(· = []), fun q _ => QueueStep q⟩
 
 /-- An initialized finite queue trace, with every acceptance and delivery visible. -/
 def contract (w : List (Event α)) : Prop :=
-  Foundation.VisibleTrace ideal some w
+  CS.VisibleTrace ideal some w
 
 end Harmonia.Distributed.FIFO

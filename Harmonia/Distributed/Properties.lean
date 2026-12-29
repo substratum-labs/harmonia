@@ -89,8 +89,8 @@ theorem deliver_length (h : Step c p f s (.deliver e outs) t) :
 end Step
 
 theorem execution_permutation {s' : State (Member c) D V L P} (eq : PoolEq s s')
-    (path : Foundation.Execution (system c p f) s labels t) :
-    ∃ t', Foundation.Execution (system c p f) s' labels t' ∧ PoolEq t t' := by
+    (path : CS.Execution (system c p f) s labels t) :
+    ∃ t', CS.Execution (system c p f) s' labels t' ∧ PoolEq t t' := by
   induction path generalizing s' with
   | nil => exact ⟨_,.nil,eq⟩
   | cons hs tail ih =>
@@ -139,13 +139,13 @@ theorem publish (h : PoolWF pool n) (hp : Publish actor n outs pool result) :
   | inr new => exact (fresh.2 e new).2
 end PoolWF
 
-theorem wf_initial : Foundation.Initially (system c p f) WF := by
+theorem wf_initial : CS.Initially (system c p f) WF := by
   intro s hi
   unfold WF
   rw [hi.1]
   simp
 
-theorem wf_preserved : Foundation.Preserved (system c p f) WF := by
+theorem wf_preserved : CS.Preserved (system c p f) WF := by
   intro s a o t hw hs
   cases hs.1 with
   | process _ _ hp => exact PoolWF.publish hw hp
@@ -168,8 +168,8 @@ theorem wf_preserved : Foundation.Preserved (system c p f) WF := by
   | crash _ _ => exact hw
   | recover _ _ => exact hw
 
-theorem reachable_wf (h : Foundation.Reachable (system c p f) s) : WF s :=
-  Foundation.invariant wf_initial wf_preserved s h
+theorem reachable_wf (h : CS.Reachable (system c p f) s) : WF s :=
+  CS.invariant wf_initial wf_preserved s h
 
 namespace Step
 theorem duplicate_fresh (hw : WF s) (h : Step c p f s (.duplicate e) t) :
@@ -211,19 +211,19 @@ end Step
 
 inductive SentIn : {src dst : State (Member c) D V L P} →
     {labels : List (Label (Member c) L P C K × Label (Member c) L P C K)} →
-    Foundation.Execution (system c p f) src labels dst → Envelope (Member c) L P → Prop where
+    CS.Execution (system c p f) src labels dst → Envelope (Member c) L P → Prop where
   | head {src mid dst : State (Member c) D V L P}
       {action obs : Label (Member c) L P C K} {trace}
       (hs : (system c p f).step src action obs mid)
-      (path : Foundation.Execution (system c p f) mid trace dst)
+      (path : CS.Execution (system c p f) mid trace dst)
       (h : envelope ∈ emitted src action) : SentIn (.cons hs path) envelope
   | tail {src mid dst : State (Member c) D V L P}
       {action obs : Label (Member c) L P C K} {trace}
       (hs : (system c p f).step src action obs mid)
-      (path : Foundation.Execution (system c p f) mid trace dst)
+      (path : CS.Execution (system c p f) mid trace dst)
       (h : SentIn path envelope) : SentIn (.cons hs path) envelope
 
-theorem pending_origin (path : Foundation.Execution (system c p f) s labels t)
+theorem pending_origin (path : CS.Execution (system c p f) s labels t)
     (he : e ∈ t.pending) :
     (∃ old, old ∈ s.pending ∧ old.envelope = e.envelope) ∨ SentIn path e.envelope := by
   induction path with
@@ -241,7 +241,7 @@ theorem pending_origin (path : Foundation.Execution (system c p f) s labels t)
         exact .inr (.head hs tail (eq ▸ published))
 
 theorem provenance_history (hi : (system c p f).init s)
-    (path : Foundation.Execution (system c p f) s labels t) (he : e ∈ t.pending) :
+    (path : CS.Execution (system c p f) s labels t) (he : e ∈ t.pending) :
     SentIn path e.envelope := by
   cases pending_origin path he with
   | inl origin => obtain ⟨old,ho,_⟩ := origin; rw [hi.1] at ho; cases ho
@@ -262,7 +262,7 @@ theorem deliver_tid_absent (hw : WF s) (h : Step c p f s (.deliver e outs) t)
       exact absent (List.mem_map.mpr ⟨old,rest,eq⟩)
     | inr new => have hb := allocate_bounds _ _ _ new; omega
 
-theorem no_replay_reachable (hr : Foundation.Reachable (system c p f) s)
+theorem no_replay_reachable (hr : CS.Reachable (system c p f) s)
     (first : Step c p f s (.deliver e outs) t) : ¬ Step c p f t (.deliver e outs') r := by
   intro second
   obtain ⟨rest,ht,_⟩ := deliver_consumes second

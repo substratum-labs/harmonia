@@ -1,5 +1,5 @@
 import Harmonia.Distributed.FIFO.Service
-import Harmonia.Core.WeakSimulation
+import Harmonia.CS.Simulation.Weak
 
 /-!
 # Finite FIFO safety
@@ -15,7 +15,7 @@ eventual delivery, or exactly-once external side effect is assumed or proved.
 -/
 
 namespace Harmonia.Distributed.FIFO
-open Harmonia.Foundation
+open Harmonia.CS
 
 variable {α : Type}
 

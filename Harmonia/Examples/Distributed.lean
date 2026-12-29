@@ -43,7 +43,7 @@ theorem recover_step : Step pair counting .crashRecovery crashedState (.recover 
   exact .recover rfl rfl
 theorem deliver_step : Step pair counting f recoveredState (.deliver e0 []) deliveredState :=
   .deliver rfl (.refl _) ⟨rfl,rfl,rfl⟩ (.refl _)
-theorem send_crash_recover_deliver : Foundation.Execution (system pair counting .crashRecovery) start
+theorem send_crash_recover_deliver : CS.Execution (system pair counting .crashRecovery) start
     [(sendLabel,sendLabel),(.crash right,.crash right),(.recover right,.recover right),
      (.deliver e0 [],.deliver e0 [])] deliveredState :=
   .cons ⟨send_step,rfl⟩ (.cons ⟨crash_step,rfl⟩ (.cons ⟨recover_step,rfl⟩ (.cons ⟨deliver_step,rfl⟩ .nil)))
@@ -53,7 +53,7 @@ theorem deliver_copy : Step pair counting f duplicatedState (.deliver e1 []) onc
   .deliver rfl (.refl _) ⟨rfl,rfl,rfl⟩ (.refl _)
 theorem deliver_original : Step pair counting f onceState (.deliver e0 []) twiceState :=
   .deliver rfl (.refl _) ⟨rfl,rfl,rfl⟩ (.refl _)
-theorem duplicated_delivery : Foundation.Execution (system pair counting .omission) start
+theorem duplicated_delivery : CS.Execution (system pair counting .omission) start
     [(sendLabel,sendLabel),(.duplicate e0,.duplicate e0),(.deliver e1 [],.deliver e1 []),
      (.deliver e0 [],.deliver e0 [])] twiceState :=
   .cons ⟨send_step,rfl⟩ (.cons ⟨duplicate_step,rfl⟩ (.cons ⟨deliver_copy,rfl⟩ (.cons ⟨deliver_original,rfl⟩ .nil)))
@@ -63,7 +63,7 @@ theorem lose_volatile : Step pair counting .crashRecovery receivedState (.crash 
   .crash rfl rfl
 theorem rebuild_volatile : Step pair counting .crashRecovery lostState (.recover right) rebuiltState :=
   .recover rfl rfl
-theorem durable_recovery_trace : Foundation.Execution (system pair counting .crashRecovery) start
+theorem durable_recovery_trace : CS.Execution (system pair counting .crashRecovery) start
     [(sendLabel,sendLabel),(.deliver e0 [],.deliver e0 []),(.crash right,.crash right),
      (.recover right,.recover right)] rebuiltState :=
   .cons ⟨send_step,rfl⟩ (.cons ⟨first_receive,rfl⟩ (.cons ⟨lose_volatile,rfl⟩ (.cons ⟨rebuild_volatile,rfl⟩ .nil)))
@@ -77,7 +77,7 @@ theorem nonhead_receive : Step pair counting f retryState (.deliver e1 []) retry
   .deliver rfl (List.Perm.swap e1 e0 []) ⟨rfl,rfl,rfl⟩ (.refl _)
 theorem retry_last : Step pair counting f retryOnce (.deliver e0 []) retryTwice :=
   .deliver rfl (.refl _) ⟨rfl,rfl,rfl⟩ (.refl _)
-theorem retry_delivery : Foundation.Execution (system pair counting .reliable) start
+theorem retry_delivery : CS.Execution (system pair counting .reliable) start
     [(sendLabel,sendLabel),(sendLabel,sendLabel),(.deliver e1 [],.deliver e1 []),
      (.deliver e0 [],.deliver e0 [])] retryTwice :=
   .cons ⟨send_step,rfl⟩ (.cons ⟨retry_step,rfl⟩ (.cons ⟨nonhead_receive,rfl⟩ (.cons ⟨retry_last,rfl⟩ .nil)))

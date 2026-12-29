@@ -1,6 +1,6 @@
-import Harmonia.Core.Invariant
-namespace Harmonia.Foundation.Tests
-open Harmonia.Foundation
+import Harmonia.CS.Dynamics.Invariant
+namespace Harmonia.CS.Tests
+open Harmonia.CS
 
 def bounded : TransitionSystem Nat Unit Nat where
   init s := s = 0
@@ -32,4 +32,4 @@ theorem unsafe_preservation_fails : ¬ Preserved unsafeSystem (fun s => s ≤ 2)
 theorem generic_induction {T : TransitionSystem S A O} {I : S → Prop}
     (hi : Initially T I) (hp : Preserved T I) (h : Reachable T s) : I s :=
   invariant hi hp s h
-end Harmonia.Foundation.Tests
+end Harmonia.CS.Tests

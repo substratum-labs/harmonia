@@ -24,7 +24,7 @@ open Harmonia.Distributed
 variable {N D V L P C K : Type} [DecidableEq N] {c : Config N}
 variable {p : Protocol (Member c) D V L P C K} {f : FaultProfile}
 variable {s t : State (Member c) D V L P}
-theorem invariant_probe (h : Foundation.Reachable (system c p f) s) : WF s := reachable_wf h
+theorem invariant_probe (h : CS.Reachable (system c p f) s) : WF s := reachable_wf h
 theorem frame_probe (h : Step c p f s a t) (hn : actorOf a ≠ some m) : t.nodes m = s.nodes m := Step.frame h m hn
 omit [DecidableEq N] in
 theorem symmetry_probe (h : PoolEq s t) : PoolEq t s := h.symm
@@ -40,9 +40,9 @@ variable {p : Protocol (Member c) D V L P C K} {f : FaultProfile}
 variable {s t s' : State (Member c) D V L P}
 theorem lift_probe (he : PoolEq s s') (h : Step c p f s a t) :
     ∃ t', Step c p f s' a t' ∧ PoolEq t t' := Step.permutation_lift he h
-theorem path_lift (he : PoolEq s s') (h : Foundation.Execution (system c p f) s labels t) :
-    ∃ t', Foundation.Execution (system c p f) s' labels t' ∧ PoolEq t t' := execution_permutation he h
-theorem origin_probe (hi : (system c p f).init s) (h : Foundation.Execution (system c p f) s labels t)
+theorem path_lift (he : PoolEq s s') (h : CS.Execution (system c p f) s labels t) :
+    ∃ t', CS.Execution (system c p f) s' labels t' ∧ PoolEq t t' := execution_permutation he h
+theorem origin_probe (hi : (system c p f).init s) (h : CS.Execution (system c p f) s labels t)
     (he : e ∈ t.pending) : SentIn h e.envelope := provenance_history hi h he
 theorem consume_probe (h : Step c p f s (.deliver e outs) t) :
     t.pending.length+1 = s.pending.length+outs.length := Step.deliver_length h

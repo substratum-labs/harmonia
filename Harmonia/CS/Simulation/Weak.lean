@@ -1,6 +1,6 @@
-import Harmonia.Core.Projection
-import Harmonia.Core.Refinement
-namespace Harmonia.Foundation
+import Harmonia.CS.Behavior.Projection
+import Harmonia.CS.Simulation.Forward
+namespace Harmonia.CS
 
 /-- Each step matches a finite segment. Even an empty match must relate the
 successor to the unchanged abstract state. No progress condition is imposed. -/
@@ -54,4 +54,4 @@ theorem ForwardSimulation.toWeak {f : CO → BO} (sim : ForwardSimulation C B R 
     refine ⟨b', [(ba, f o)], .cons hb .nil, hend, ?_⟩
     rw [projectedObservations_singleton, coherent]
 
-end Harmonia.Foundation
+end Harmonia.CS

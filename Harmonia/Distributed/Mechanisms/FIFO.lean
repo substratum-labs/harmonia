@@ -3,7 +3,7 @@ import Harmonia.Distributed.Mechanisms.Service
 
 namespace Harmonia.Distributed.FIFO
 
-open Foundation
+open CS
 
 variable {α : Type}
 

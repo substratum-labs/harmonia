@@ -3,8 +3,8 @@ import Harmonia
 open Harmonia
 
 example : String := welcomeBanner
-example {S A O : Type} (T : Foundation.TransitionSystem S A O) : S → Prop :=
-  Foundation.Reachable T
+example {S A O : Type} (T : CS.TransitionSystem S A O) : S → Prop :=
+  CS.Reachable T
 
 example {N : Type} [DecidableEq N] (a b : List N) :
     (Quorum.inter a b).length + (Quorum.diff a b).length = a.length :=

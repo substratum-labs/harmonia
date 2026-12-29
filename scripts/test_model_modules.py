@@ -56,8 +56,8 @@ class ModelModuleTests(unittest.TestCase):
             check(self.root)
 
     def test_transitive_lean_import(self):
-        self.add_import("Harmonia/Core/TransitionSystem.lean", "Lean")
-        with self.assertRaisesRegex(ValueError, r"unexpected import by Harmonia\.Core\.TransitionSystem: Lean"):
+        self.add_import("Harmonia/CS/Dynamics/TransitionSystem.lean", "Lean")
+        with self.assertRaisesRegex(ValueError, r"unexpected import by Harmonia\.CS\.Dynamics\.TransitionSystem: Lean"):
             check(self.root)
 
     def test_init_imports_allowed(self):
@@ -71,7 +71,7 @@ class ModelModuleTests(unittest.TestCase):
             check(self.root)
 
     def test_static_core_rejects_transition_system(self):
-        self.add_import("Harmonia/Distributed/Core/Decisions.lean", "Harmonia.Core.TransitionSystem")
+        self.add_import("Harmonia/Distributed/Core/Decisions.lean", "Harmonia.CS.Dynamics.TransitionSystem")
         with self.assertRaisesRegex(ValueError, "forbidden import"):
             check(self.root)
 

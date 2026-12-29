@@ -1,7 +1,7 @@
 import Harmonia.CS.Execution
 import Harmonia.CS.Projection
 
-namespace Harmonia.Foundation
+namespace Harmonia.CS
 
 open Models
 
@@ -17,4 +17,4 @@ theorem visibleTrace_iff_history {S A O : Type} {T : TransitionSystem S A O}
   · rintro ⟨h, valid, visible⟩
     exact ⟨h.first, h.labels, h.last, valid.1, History.execution valid.2, visible⟩
 
-end Harmonia.Foundation
+end Harmonia.CS

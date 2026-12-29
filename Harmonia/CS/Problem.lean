@@ -3,7 +3,7 @@ import Harmonia.CS.Observation
 
 namespace Harmonia.Models
 
-open Foundation
+open CS
 
 variable {S A O I E D : Type}
 

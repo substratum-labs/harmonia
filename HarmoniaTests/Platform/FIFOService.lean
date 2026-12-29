@@ -10,7 +10,7 @@ import Harmonia.Distributed.Mechanisms.FIFO
 
 namespace HarmoniaTests.Platform.FIFOService
 
-open Harmonia.Foundation Harmonia.Distributed.FIFO
+open Harmonia.CS Harmonia.Distributed.FIFO
 
 -- A client can reason about queue contents without choosing a sender or receiver.
 theorem no_unsolicited_delivery {α : Type} (x : α) :

@@ -12,7 +12,7 @@ The library builds with Lean's bundled libraries and has no external package dep
 | --- | --- |
 | See what Harmonia does | [Open the project website](https://substratumlabs.ai/harmonia/) |
 | Work through one example | [Read the three-node lease model in Lean](site/FencedLeaseExample.lean) |
-| Model your own protocol | [Explore transition systems](Harmonia/Core/TransitionSystem.lean) and [inductive invariants](Harmonia/Core/Invariant.lean) |
+| Model your own protocol | [Explore transition systems](Harmonia/CS/Dynamics/TransitionSystem.lean) and [inductive invariants](Harmonia/CS/Dynamics/Invariant.lean) |
 | Inspect the proof layers | [Read the architecture guide](ARCHITECTURE.md) |
 | See how another project uses Harmonia | [Browse the Kadmos formal development](https://github.com/substratum-labs/kadmos/tree/main/formal) |
 
@@ -28,14 +28,39 @@ The [full protocol model](Harmonia/VerifiedProtocols/Implementation/QuorumLease.
 
 | Area | Models and results |
 | --- | --- |
-| State machines | [Transition systems](Harmonia/Core/TransitionSystem.lean), finite executions, inductive invariants, and [forward simulation](Harmonia/Core/Refinement.lean). |
+| State machines | [Transition systems](Harmonia/CS/Dynamics/TransitionSystem.lean), finite executions, inductive invariants, and [forward simulation](Harmonia/CS/Simulation/Forward.lean). |
 | Distributed systems | An [asynchronous message-passing model](Harmonia/Distributed.lean) with configurable fault profiles, including message loss, duplication, arbitrary delivery order, and crash recovery with durable and volatile state. |
 | Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [the FLP result on uniform decision bounds](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
 | Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/Implementation/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/Implementation/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
 
+## Execution and guarantees
+
+Generic transition-system declarations now live in `Harmonia.CS`. See the
+[import migration table](ARCHITECTURE.md#moving-to-the-cs-modules) for the
+seven changed paths. The default import still loads only the small foundation
+and the distributed library built on it.
+
+For full histories, policies, fairness and probability, import the optional
+semantic interfaces. The finite correspondence preserves both universal safety
+and the existence of service for each required case.
+
+```lean
+import Harmonia.CS
+open Harmonia.CS
+
+#check Execution.Path.representation
+#check Challenges.finite_solves
+#check Guarantees.fair_solves
+#check Guarantees.random_solves
+```
+
+[Runnable examples](HarmoniaTests/Platform/Guarantees.lean) include a failed
+early FloodSet decision, an expired lease, and a system with arbitrarily long
+visible traces but no infinite path.
+
 ## Open systems and finite evidence
 
-In this checkout, import [Harmonia.CS.IOA](Harmonia/CS/IOA.lean) for input-enabled automata, [Harmonia.Composition](Harmonia/Composition.lean) for automata and network operations, [Harmonia.Models](Harmonia/Models.lean) for rounds, request-response, buffered delivery and finite claims, or [Harmonia.Verification](Harmonia/Verification.lean) for checked evidence. These opt-in modules are separate from the default import and postdate the v0.3.0 pin below.
+In this checkout, import [Harmonia.CS.IOA](Harmonia/CS/IOA.lean) for input-enabled automata, [Harmonia.Composition](Harmonia/Composition.lean) for automata and network operations, [Harmonia.Models](Harmonia/Models.lean) for rounds, request-response, buffered delivery and finite claims, or [Harmonia.Verification](Harmonia/Verification.lean) for checked evidence. These opt-in modules are separate from the default import.
 
 In the following example, a node with the only zero input sends to one of two survivors before stopping. They choose different minima after one round.
 
@@ -67,7 +92,7 @@ Import [`Mechanisms.FIFO`](Harmonia/Distributed/Mechanisms/FIFO.lean) to prove a
 ```lean
 import Harmonia.Distributed.Algorithms.FIFO
 
-open Harmonia.Foundation Harmonia.Distributed.FIFO
+open Harmonia.CS Harmonia.Distributed.FIFO
 
 example {α : Type} {w : List (Event (Packet α))} (run : VisibleTrace concrete id w) :
     (deliveredItems w).map Packet.payload <+: (acceptedItems w).map Packet.payload :=
@@ -89,16 +114,18 @@ The second command checks the worked example and prints the type of `FencedLease
 
 ```sh
 python3 scripts/check_verified_protocols_audit.py
-python3 scripts/check_external_consumer.py
+python3 -B scripts/check_external_consumer.py
 ```
+
+The smoke test builds a fresh copy of the working tree and a separate local consumer without downloading dependencies.
 
 ## 🧩 Use Harmonia in a Lean project
 
-Pin `leanprover/lean4:v4.35.0` in your `lean-toolchain`. In a `lakefile.lean`, add:
+Pin `leanprover/lean4:v4.35.0` in your `lean-toolchain`. Replace `REVIEWED_COMMIT` below with the full 40-character commit ID you have reviewed. In a `lakefile.lean`, add:
 
 ```lean
 require harmonia from git
-  "https://github.com/substratum-labs/harmonia" @ "v0.3.0"
+  "https://github.com/substratum-labs/harmonia" @ "REVIEWED_COMMIT"
 ```
 
 For a `lakefile.toml`, use:
@@ -107,7 +134,7 @@ For a `lakefile.toml`, use:
 [[require]]
 name = "harmonia"
 git = "https://github.com/substratum-labs/harmonia"
-rev = "v0.3.0"
+rev = "REVIEWED_COMMIT"
 ```
 
 Run `lake update`, then import the library and inspect these example theorems:

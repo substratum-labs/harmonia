@@ -1,1 +1,1 @@
-import Harmonia.Core.Information
+import Harmonia.CS.Information.Basic

@@ -1,5 +1,5 @@
-import Harmonia.Core.Invariant
-namespace Harmonia.Foundation
+import Harmonia.CS.Dynamics.Invariant
+namespace Harmonia.CS
 
 /-- Exact one-step forward simulation: action labels may differ, observations
 are preserved through the supplied map, and every concrete successor matches. -/
@@ -41,4 +41,4 @@ theorem transfer_invariant (sim : ForwardSimulation C B R obsMap)
   obtain ⟨b, hb, hr⟩ := sim.reachable h
   exact entails c b hr (safe b hb)
 end ForwardSimulation
-end Harmonia.Foundation
+end Harmonia.CS

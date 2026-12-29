@@ -3,10 +3,10 @@ import Harmonia.Distributed
 namespace Harmonia.Distributed.Tests.Traces
 open Harmonia.Distributed Harmonia.Distributed.Examples
 theorem initial_witness : ∃ s, (system pair counting .crashRecovery).init s := ⟨start,initial⟩
-theorem inflight : Foundation.Execution (system pair counting .crashRecovery) start
+theorem inflight : CS.Execution (system pair counting .crashRecovery) start
     [(sendLabel,sendLabel),(.crash right,.crash right),(.recover right,.recover right),
      (.deliver e0 [],.deliver e0 [])] deliveredState := send_crash_recover_deliver
-theorem duplicate_twice : Foundation.Execution (system pair counting .omission) start
+theorem duplicate_twice : CS.Execution (system pair counting .omission) start
     [(sendLabel,sendLabel),(.duplicate e0,.duplicate e0),(.deliver e1 [],.deliver e1 []),
      (.deliver e0 [],.deliver e0 [])] twiceState := duplicated_delivery
 theorem duplicated_count : (twiceState.nodes right).durable = 2 := by decide
@@ -15,7 +15,7 @@ theorem rebuilt : (rebuiltState.nodes right).durable = 1 ∧ (rebuiltState.nodes
 end Harmonia.Distributed.Tests.Traces
 namespace Harmonia.Distributed.Tests.Traces
 open Harmonia.Distributed Harmonia.Distributed.Examples
-theorem retry_trace : Foundation.Execution (system pair counting .reliable) start
+theorem retry_trace : CS.Execution (system pair counting .reliable) start
   [(sendLabel,sendLabel),(sendLabel,sendLabel),(.deliver e1 [],.deliver e1 []),
    (.deliver e0 [],.deliver e0 [])] retryTwice := retry_delivery
 theorem third_frame : (tripleAfter.nodes third).durable = 0 := by decide
@@ -25,7 +25,7 @@ end Harmonia.Distributed.Tests.Traces
 namespace Harmonia.Distributed.Tests.Traces
 open Harmonia.Distributed Harmonia.Distributed.Examples
 theorem inflight_survives : crashedState.pending = sentState.pending ∧ recoveredState.pending = sentState.pending := ⟨rfl,rfl⟩
-theorem durable_trace : Foundation.Execution (system pair counting .crashRecovery) start
+theorem durable_trace : CS.Execution (system pair counting .crashRecovery) start
   [(sendLabel,sendLabel),(.deliver e0 [],.deliver e0 []),(.crash right,.crash right),
    (.recover right,.recover right)] rebuiltState := durable_recovery_trace
 theorem duplicate_identity : e1.envelope = e0.envelope ∧ e1.tid ≠ e0.tid := ⟨rfl,by decide⟩
@@ -40,11 +40,11 @@ theorem reordered_eq : PoolEq retryState reorderedState := ⟨rfl,rfl,List.Perm.
 theorem reordered_receive : ∃ t, Step pair counting .reliable reorderedState (.deliver e1 []) t ∧ PoolEq retryOnce t :=
   Step.permutation_lift reordered_eq nonhead_receive
 
-theorem sent_reachable : Foundation.Reachable (system pair counting .reliable) sentState :=
+theorem sent_reachable : CS.Reachable (system pair counting .reliable) sentState :=
   .step (a := sendLabel) (.init initial) ⟨send_step,rfl⟩
 theorem no_spent_replay (r : S) : ¬ Step pair counting .reliable receivedState (.deliver e0 []) r :=
   Step.no_replay_reachable sent_reachable first_receive
-theorem malformed_not_reachable : ¬ Foundation.Reachable (system pair counting .reliable) malformed := by
+theorem malformed_not_reachable : ¬ CS.Reachable (system pair counting .reliable) malformed := by
   intro hr
   have hw := reachable_wf hr
   simp [WF,malformed] at hw
@@ -85,7 +85,7 @@ theorem choices_differ : (setNode start.nodes left ⟨0,0,.running⟩ left).dura
 end Harmonia.Distributed.Tests.Traces
 
 namespace Harmonia.Distributed.FIFO.Tests
-open Harmonia.Foundation
+open Harmonia.CS
 
 def first : Packet Nat := ⟨0, 7⟩
 def second : Packet Nat := ⟨1, 7⟩
@@ -148,7 +148,7 @@ theorem serial {w : List (Event Nat)} (h : VisibleTrace serialSystem id w) :
 
 end Harmonia.Distributed.FIFO.Tests
 
-namespace Harmonia.Distributed.Information.Tests
+namespace Harmonia.CS.Information.Tests
 
 def visible := SameView (id : Bool → Bool) Eq
 def hidden := SameView (fun _ : Bool => ()) Eq
@@ -196,7 +196,7 @@ theorem conflicting_answers : ¬ Agrees hidden (fun x a => x = a) := by
   have k := agrees_iff_knows.mp h (x := true) rfl
   exact Bool.noConfusion (k false rfl false rfl)
 
-end Harmonia.Distributed.Information.Tests
+end Harmonia.CS.Information.Tests
 
 namespace Harmonia.Distributed.History.Tests
 open Register
@@ -306,7 +306,7 @@ end Harmonia.Distributed.Ballots.Tests
 
 
 namespace Harmonia.Distributed.Tests.FIFOProgress
-open Harmonia.Foundation Harmonia.Distributed.FIFO Harmonia.Distributed.FIFO.Progress
+open Harmonia.CS Harmonia.Distributed.FIFO Harmonia.Distributed.FIFO.Progress
 
 /-- The second copy must be delivered after one predecessor. -/
 theorem equal_payloads :

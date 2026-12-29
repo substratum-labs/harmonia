@@ -2,7 +2,7 @@ import Harmonia.CS.Specification
 
 namespace HarmoniaTests.Platform.Specification
 
-open Harmonia.Foundation Harmonia.Models Harmonia.Verification
+open Harmonia.CS Harmonia.Models Harmonia.Verification
 
 variable {S A O : Type} (T : TransitionSystem S A O)
     (P : S → Prop) (Q : S → A → O → S → Prop)

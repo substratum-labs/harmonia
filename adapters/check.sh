@@ -19,8 +19,8 @@ check_pin mathlib 69552756cd8a2d2d48763cf7279fd814d6a1224d Mathlib/Logic/Relatio
 paths=$(cd "$ref" && lake env printenv LEAN_PATH)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-mkdir -p "$work"/Harmonia/{Core,CS}
-sources=(Harmonia/Core/{TransitionSystem,Execution,Invariant,Information} Harmonia/CS/Respects)
+mkdir -p "$work"/Harmonia/CS/{Dynamics,Execution,Information}
+sources=(Harmonia/CS/{Dynamics/TransitionSystem,Execution/Finite,Dynamics/Invariant,Information/Basic} Harmonia/CS/Respects Harmonia/CS/Probability)
 for src in "${sources[@]}"; do cp "$here/../$src.lean" "$work/$src.lean"; done
 cp "$here"/mathlib/*.lean "$work/"
 if [[ -n ${2:-} && $2 != --mathlib-only ]]; then cp -- "$2" "$work/Consumer.lean"; fi
@@ -37,10 +37,11 @@ for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plau
 done
 lean --version
 echo "Mathlib only: $LEAN_PATH"
-for src in "${sources[@]}" HarmoniaMathlib; do
+for src in "${sources[@]}" HarmoniaMathlib HarmoniaProbability; do
   lean -o "$src.olean" "$src.lean"
 done
 lake --allow-empty env lean MathlibTests.lean
+lake --allow-empty env lean ProbabilityTests.lean
 if [[ ${2:-} == --mathlib-only ]]; then exit 0; fi
 check_pin cslib ee99dd30bd1a9f466c25a51b39a5cb0bfe4d2342 Cslib/Foundations/Semantics/LTS/Basic
 add_package cslib

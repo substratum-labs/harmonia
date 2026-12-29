@@ -1,5 +1,5 @@
-import Harmonia.Core.Refinement
-namespace Harmonia.Foundation.Examples
+import Harmonia.CS.Simulation.Forward
+namespace Harmonia.CS.Examples
 
 def counter : TransitionSystem Nat Unit Nat where
   init s := s = 0
@@ -40,4 +40,4 @@ theorem concrete_choices :
     concrete.step (0, false) () (1, true) (1, true) ∧
     concrete.step (0, false) () (1, false) (1, false) :=
   ⟨⟨by decide, rfl, rfl⟩, ⟨by decide, rfl, rfl⟩⟩
-end Harmonia.Foundation.Examples
+end Harmonia.CS.Examples

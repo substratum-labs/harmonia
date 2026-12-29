@@ -2,7 +2,7 @@ import Harmonia.Models.Cases
 
 namespace HarmoniaTests.Platform.Problems
 
-open Harmonia.Models Harmonia.Foundation
+open Harmonia.Models Harmonia.CS
 
 section
 open FloodSet FloodSet.Three

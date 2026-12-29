@@ -1,12 +1,12 @@
-import Harmonia.Core.TransitionSystem
+import Harmonia.CS.Dynamics.TransitionSystem
 import Harmonia.CS.Respects
 import Mathlib.Logic.Function.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Order.Setoid.Basic
 
 namespace Harmonia.Mathlib
-open Harmonia.Foundation Relation
-open Harmonia.Composition Harmonia.Distributed.Information
+open Harmonia.CS Relation
+open Harmonia.Composition Harmonia.CS.Information
 
 variable {W V D : Type*}
 

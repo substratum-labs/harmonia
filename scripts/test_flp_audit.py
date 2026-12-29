@@ -15,7 +15,7 @@ class FLPAuditTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         names = [
             "lakefile.lean",
-            "Harmonia/Core/TransitionSystem.lean", "Harmonia/Core/Execution.lean",
+            "Harmonia/CS/Dynamics/TransitionSystem.lean", "Harmonia/CS/Execution/Finite.lean",
             "HarmoniaTests/AuditPolicy.lean", "HarmoniaTests/FLPTest.lean",
             "HarmoniaTests/FLPAxiomAudit.lean", "HarmoniaTests/FLPRejection.lean",
         ]

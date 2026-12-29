@@ -1,6 +1,6 @@
 import Harmonia.Composition
 
-open Harmonia.Composition Harmonia.Foundation
+open Harmonia.Composition Harmonia.CS
 
 universe u v
 

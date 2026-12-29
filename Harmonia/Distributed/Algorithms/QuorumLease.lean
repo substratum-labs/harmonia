@@ -8,7 +8,7 @@ open Distributed Distributed.Core
 /-- Per epoch, all durable commits agree on the leader and value. At most one
 member currently holds a quorum lease, even if nobody has committed. -/
 theorem epoch_safety {N V : Type} [DecidableEq N] (c : Config N) (f : Nat) (fp : FaultProfile)
-    {s : LeaseState c V} (hr : Foundation.Reachable (sys c f fp) s) (e : Nat) :
+    {s : LeaseState c V} (hr : CS.Reachable (sys c f fp) s) (e : Nat) :
     DecisionTask.Agreement (fun n => (s.nodes n).durable.committed e) ∧
     ∀ i j, HasQuorumLease c f s e i → HasQuorumLease c f s e j → i = j := by
   have inv := reachable_leaseInv c f fp hr

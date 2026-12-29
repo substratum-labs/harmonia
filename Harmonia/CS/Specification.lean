@@ -1,9 +1,9 @@
-import Harmonia.Core.Invariant
+import Harmonia.CS.Dynamics.Invariant
 import Harmonia.CS.Execution.History
 
 namespace Harmonia.Verification
 
-open Foundation Models
+open CS Models
 
 variable {S A O : Type} (T : TransitionSystem S A O)
   (P : S → Prop) (Q : S → A → O → S → Prop)

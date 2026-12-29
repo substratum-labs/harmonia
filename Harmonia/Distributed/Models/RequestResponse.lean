@@ -3,7 +3,7 @@ import Harmonia.CS.Respects
 
 namespace Harmonia.Models
 
-open Foundation Composition Distributed
+open CS Composition
 
 namespace RequestResponse
 

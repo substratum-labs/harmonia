@@ -1,10 +1,10 @@
-import Harmonia.Core.Information
+import Harmonia.CS.Information.Basic
 
 /-! Decisions determined by an observer's view. -/
 
 namespace Harmonia.Composition
 
-open Distributed.Information
+open CS.Information
 
 universe u v w
 

@@ -55,7 +55,7 @@ def emptyState : State (Member empty) Nat Nat Nat Unit :=
   ⟨fun m => False.elim (empty_member m),[],0⟩
 theorem empty_initial : (system empty emptyProtocol .reliable).init emptyState :=
   ⟨rfl,rfl,fun m => False.elim (empty_member m)⟩
-theorem empty_zero : Foundation.Execution (system empty emptyProtocol .reliable) emptyState [] emptyState := .nil
+theorem empty_zero : CS.Execution (system empty emptyProtocol .reliable) emptyState [] emptyState := .nil
 theorem empty_label (a : Label (Member empty) Nat Unit Unit Unit) : False := by
   cases a with
   | process m _ _ => exact empty_member m

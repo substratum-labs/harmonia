@@ -1,6 +1,6 @@
 import HarmoniaCslib
 
-open Harmonia.Foundation Harmonia.Cslib
+open Harmonia.CS Harmonia.Cslib
 
 def toggle : TransitionSystem Bool Bool Bool where
   init s := s = false
@@ -61,3 +61,8 @@ example (T : TransitionSystem Nat Unit Unit) (I : Nat → Prop)
 #print axioms Harmonia.Cslib.omegaExecution_iff_steps
 #print axioms Cslib.LTS.OmegaExecution.extract_mTr
 #print axioms Harmonia.Cslib.execution_of_omegaExecution
+
+example : ofLTS toggle.init (asLTS toggle) = toggle := ofLTS_asLTS toggle
+
+#print axioms Harmonia.Cslib.ofLTS_asLTS
+#print axioms Harmonia.Cslib.asLTS_ofLTS

@@ -1,5 +1,5 @@
-import Harmonia.Core.Execution
-namespace Harmonia.Foundation
+import Harmonia.CS.Execution.Finite
+namespace Harmonia.CS
 
 def Initially (T : TransitionSystem S A O) (I : S → Prop) : Prop :=
   ∀ s, T.init s → I s
@@ -14,4 +14,4 @@ theorem invariant {T : TransitionSystem S A O} {I : S → Prop}
   induction hr with
   | init hs => exact hi _ hs
   | step _ hs ih => exact hp _ _ _ _ ih hs
-end Harmonia.Foundation
+end Harmonia.CS

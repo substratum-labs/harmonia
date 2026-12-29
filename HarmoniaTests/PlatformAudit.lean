@@ -31,6 +31,11 @@ import HarmoniaTests.Platform.Simulation
 import HarmoniaTests.Platform.Solvability
 import HarmoniaTests.Platform.Specification
 import HarmoniaTests.Platform.Theory
+import HarmoniaTests.Platform.Guarantees
+import HarmoniaTests.Platform.OrderLaws
+import HarmoniaTests.Platform.ProgressLaws
+import HarmoniaTests.Platform.SemanticLaws
+import HarmoniaTests.Platform.TransportLaws
 
 open Lean HarmoniaAudit
 

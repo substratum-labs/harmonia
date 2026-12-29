@@ -3,7 +3,7 @@ import Harmonia.Models.Cases.Lease
 
 namespace Harmonia.Verification
 
-open Foundation Models
+open CS Models
 open Lease
 
 private def stateEq : DecidableEq State := by

@@ -1,5 +1,5 @@
-import Harmonia.Core.TransitionSystem
-namespace Harmonia.Foundation
+import Harmonia.CS.Dynamics.TransitionSystem
+namespace Harmonia.CS
 
 /-- A finite valid path; initialization is a separate obligation. -/
 inductive Execution (T : TransitionSystem S A O) : S → List (A × O) → S → Prop where
@@ -59,4 +59,4 @@ end Execution
       exact ⟨s, labels ++ [(_, _)], hi, path.append (.cons hs .nil)⟩
   · rintro ⟨s, labels, hi, path⟩
     exact execution_reachable hi path
-end Harmonia.Foundation
+end Harmonia.CS

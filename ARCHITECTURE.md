@@ -1,5 +1,67 @@
 # Harmonia Architecture
 
+## Moving to the CS modules
+
+Use the following import paths in place of the former `Harmonia.Core`
+modules. Replace the declaration prefix `Harmonia.Foundation` with
+`Harmonia.CS` and `Harmonia.Distributed.Information` with
+`Harmonia.CS.Information`. Both information import facades load the same
+definitions. No declaration aliases are required.
+
+| Former suffix | Current import |
+|---|---|
+| TransitionSystem | `Harmonia.CS.Dynamics.TransitionSystem` |
+| Execution | `Harmonia.CS.Execution.Finite` |
+| Invariant | `Harmonia.CS.Dynamics.Invariant` |
+| Refinement | `Harmonia.CS.Simulation.Forward` |
+| Projection | `Harmonia.CS.Behavior.Projection` |
+| WeakSimulation | `Harmonia.CS.Simulation.Weak` |
+| Information | `Harmonia.CS.Information.Basic` |
+
+The default closure contains 49 modules including exactly these seven CS
+modules. The [migration map](scripts/cs_migration.py) checks their source
+digests and maps the historical contract before comparison. The Lean extractor
+normalizes references to renamed constants while preserving binders and
+argument order. Existing imports keep their previous public declarations
+under this mapping.
+
+## Choosing an execution and a guarantee
+
+- `Harmonia.CS.Execution.Path` stores an initial state and optional
+  action, reply and successor triples. A missing event ends the path permanently.
+  A compatible family of complete truncations determines a unique path.
+  A finite path is maximal only at a deadlock. Visible words alone can lose
+  the consistency of the hidden states.
+- `Harmonia.CS.Satisfaction` defines refinement relative to a family of tests.
+  `Must` and `May` run in opposite directions under behavior inclusion.
+  `Harmonia.CS.Challenges` fixes required inputs independently of the candidate.
+  Each required reply in a joint interaction needs an outcome and all such
+  outcomes must be safe. A model with an empty scope needs an independent
+  witness before drawing a nonvacuity conclusion.
+- `Harmonia.CS.Guarantees` checks safety on all admitted maximal paths,
+  requires at least one fair path for each required challenge and evaluates
+  progress on all fair paths. For finite paths predicates on natural-number
+  indices must specify how to treat indices after the last event.
+  `Harmonia.CS.Fairness` gives weak and strong fairness and progress transfer
+  along a cofinal clock with explicit reflection of responses.
+- `Harmonia.CS.Time` treats monotone natural timestamps, zero-delay events,
+  splicing and divergence. Legal transitions across a splice are a separate
+  obligation. `Harmonia.CS.Probability` fixes a scheduler reading past bits
+  before testing almost-sure progress. Its null-event laws support finite
+  unions. The [Mathlib adapter](adapters/README.md) obtains countable closure
+  from a probability measure.
+- `Harmonia.CS.Realization` characterizes finite reachable memory for total
+  deterministic local reactions by finitely many residual policies. The proof
+  stores functions and does not extract a computable implementation.
+
+Three extensions have explicit imports to avoid enlarging the dependency
+closure of existing clients. `Harmonia.Distributed.Theory.CausalCuts` relates
+finite cuts to linearizations. `Harmonia.Distributed.Theory.Reordering`
+transports executions across changes in message identifiers. The generic
+`Harmonia.CS.Concurrency` square witnesses particular enabled paths at a state.
+`Harmonia.Verification.Transport` requires service witnesses in addition to
+the correspondence used for safety.
+
 ## Opt-in models
 
 The following modules extend the transition system used by the default library. They can be imported independently of the umbrella import.
@@ -63,7 +125,7 @@ Harmonia is structured as a layered formal verification stack in Lean 4. Each la
                    └──────────────┬───────────────┘
                                   │
 ┌─────────────────────────────────▼─────────────────────────────────┐
-│          Layer 1: Transition System Core (Harmonia.Core)          │
+│          Layer 1: Transition systems (Harmonia.CS)                │
 │   TransitionSystem • Execution • Reachable • Invariant            │
 │   ForwardSimulation (observation-preserving safety transfer)      │
 └───────────────────────────────────────────────────────────────────┘
@@ -76,7 +138,7 @@ Harmonia is structured as a layered formal verification stack in Lean 4. Each la
 1. **Zero-Dependency Core (`Init`-only)**
    Harmonia relies solely on Lean 4's standard library (`Init`). Avoiding heavyweight dependencies like Mathlib or external SMT solvers keeps clean compilation times **in seconds** and prevents fragile version lock-in for downstream users.
 2. **Audited proof dependencies**
-   The classical theorem, verified protocol and opt-in model audits allow `propext` and `Quot.sound`. The distributed execution layer has seven existing public theorem exceptions for `Classical.choice`. The compatibility check rejects new dependencies on choice and all proof holes.
+   The classical theorem, verified protocol and opt-in model audits allow `propext` and `Quot.sound`. The compatibility manifest records eight existing declaration signatures that depend on `Classical.choice`. The compatibility check rejects new dependencies on choice and all proof holes.
 3. **Mechanism vs. Application Separation**
    Harmonia provides reusable transition-system mechanics and distributed network semantics. Application-specific schemas, runtime code generators, and I/O wrappers belong in downstream repositories (such as [Kadmos](https://github.com/substratum-labs/kadmos)).
 
@@ -84,13 +146,15 @@ Harmonia is structured as a layered formal verification stack in Lean 4. Each la
 
 ## 2. Architectural Layers
 
-### Layer 1: Transition System Core (`Harmonia/Core/`)
+### Layer 1: Transition systems (`Harmonia/CS/`)
 
-Exported under `Harmonia.Foundation`, this layer defines the minimal vocabulary for state machines:
-- **`TransitionSystem.lean`**: Universe-polymorphic relational state machines defined by an `init` predicate and a labeled `step : State → Action → Obs → State → Prop` relation, along with inductive `Reachable` states.
-- **`Execution.lean`**: Proof-indexed finite execution traces connecting initial states to reachable endpoints while recording ordered external observations.
-- **`Invariant.lean`**: Inductive invariant framework (`Initially`, `Preserved`, `invariant`) for proving safety properties across all reachable states.
-- **`Refinement.lean`**: Observation-preserving **`ForwardSimulation`**. If a concrete system $C$ simulates an abstract specification $B$ through a coupling relation $R$, any safety invariant proved on $B$ transfers automatically to $C$ (`ForwardSimulation.transfer_invariant`).
+Exported under `Harmonia.CS`, this layer defines the minimal vocabulary for state machines:
+- **`Dynamics/TransitionSystem.lean`**: Universe-polymorphic relational state machines defined by an `init` predicate and a labeled `step : State → Action → Obs → State → Prop` relation, along with inductive `Reachable` states.
+- **`Execution/Finite.lean`** records a finite word of action and observation pairs between two states. Initialization is a separate condition.
+- **`Dynamics/Invariant.lean`**: Inductive invariant framework (`Initially`, `Preserved`, `invariant`) for proving safety properties across all reachable states.
+- **`Simulation/Forward.lean`**: Observation-preserving **`ForwardSimulation`**. If a concrete system $C$ simulates an abstract specification $B$ through a coupling relation $R$, any safety invariant proved on $B$ transfers automatically to $C$ (`ForwardSimulation.transfer_invariant`).
+
+The default import also exposes `Behavior.Projection`, `Simulation.Weak` and `Information.Basic` under `Harmonia.CS`. Those seven modules are the full CS dependency of `Harmonia`. Both `Harmonia.Distributed.Information` and `Harmonia.CS.Information` reexport `Harmonia.CS.Information.Basic`. Only the distributed entry point belongs to the default import. Import `Harmonia.CS` explicitly for the broader collection.
 
 ### Layer 2: Distributed Execution Model (`Harmonia/Distributed/`)
 
@@ -136,11 +200,11 @@ Harmonia strictly separates the **certified library** from **test and audit harn
 
 ```
 Harmonia/                  # Certified library (compiled by `lake build`)
-├── Core/                  # Layer 1: TransitionSystem, Execution, Invariant, Refinement
+├── CS/                    # State machines, executions, simulations and opt-in interfaces
 ├── Distributed/           # Layer 2: Membership, Network, Protocol, Semantics, Properties
 ├── Theorems/              # Layer 3: Quorum, CAP, FLP, Causal, Lamport, VectorClock
 ├── VerifiedProtocols/     # Layer 4: QuorumLease, TwoPhaseCommit, BFTQuorumCommit
-└── Examples/              # Reference witnesses for Core and Distributed models
+└── Examples/              # Reference witnesses for CS and Distributed models
 
 HarmoniaTests/             # Regression probes, axiom audits, and negative fixtures
 scripts/                   # Automated CI audit runners and external-consumer checks

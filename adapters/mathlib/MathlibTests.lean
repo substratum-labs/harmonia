@@ -4,8 +4,8 @@ run_cmd do
   if (← Lean.getEnv).header.moduleNames.any (`Cslib).isPrefixOf then
     throwError "Unexpected CSLib import"
 
-open Harmonia.Foundation Harmonia.Mathlib Relation
-open Harmonia.Composition Harmonia.Distributed.Information
+open Harmonia.CS Harmonia.Mathlib Relation
+open Harmonia.Composition Harmonia.CS.Information
 
 section
 variable {W V D : Type*} (obs : W → V) (d : W → D)
