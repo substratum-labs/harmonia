@@ -110,16 +110,17 @@ def inventory(rows, disk):
         if any(under(dep, opt) for opt in OPTIONAL):
             raise ValueError(f"forbidden import Harmonia -> {dep}")
     # Check the lower layers independently, even when no generic checker imports them.
+    # Report a Core violation at its source before checking the CS reexports.
+    for root in sorted(m for m in imports if under(m, "Harmonia.Core")):
+        for dep in closure(imports, root) - {root}:
+            if dep not in CORE_MODULES:
+                raise ValueError(f"forbidden import {root} -> {dep}")
     for root in (*GENERIC, *sorted(m for m in imports if under(m, "Harmonia.CS"))):
         allowed = GENERIC_MODULES if root in GENERIC else CORE_MODULES
         for dep in closure(imports, root):
             concrete = {"Cases", "Distributed", "Examples", "Models", "Network",
                         "Verification"}.intersection(dep.split("."))
             if dep not in allowed and (not under(dep, "Harmonia.CS") or concrete):
-                raise ValueError(f"forbidden import {root} -> {dep}")
-    for root in sorted(m for m in imports if under(m, "Harmonia.Core")):
-        for dep in closure(imports, root) - {root}:
-            if dep not in CORE_MODULES:
                 raise ValueError(f"forbidden import {root} -> {dep}")
     for root in sorted(m for m in imports if under(m, "Harmonia.VerifiedProtocols.Implementation")):
         if "Harmonia.Distributed.Properties" not in imports[root]:

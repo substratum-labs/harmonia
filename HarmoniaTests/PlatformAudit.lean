@@ -3,13 +3,19 @@ import Harmonia.Composition
 import Harmonia.Models
 import Harmonia.Verification
 import HarmoniaTests.AuditPolicy
+import HarmoniaTests.Platform.Control
 import HarmoniaTests.Platform.Evidence
+import HarmoniaTests.Platform.Execution
+import HarmoniaTests.Platform.FiniteTask
 import HarmoniaTests.Platform.FloodReplay
 import HarmoniaTests.Platform.IOA
 import HarmoniaTests.Platform.Interface
+import HarmoniaTests.Platform.Observation
 import HarmoniaTests.Platform.Problems
 import HarmoniaTests.Platform.Rounds
 import HarmoniaTests.Platform.Services
+import HarmoniaTests.Platform.Simulation
+import HarmoniaTests.Platform.Specification
 
 open Lean HarmoniaAudit
 
