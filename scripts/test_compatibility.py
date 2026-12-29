@@ -91,14 +91,16 @@ class CompatibilityTest(unittest.TestCase):
             self.check()
 
     def test_moved_and_extended(self):
-        old, entry = self.remove("Harmonia.Distributed.allocate")
+        # The network now lies in the closed import sets for fencing and protocols.
+        # Use an independent module for the legal move to a fresh source.
+        old, entry = self.remove("Harmonia.Distributed.Timing.threshold")
         self.rows[EXTRA] = dict(self.extra, choice=[], violations=[],
                                 signatures=[entry, *self.extra["signatures"]])
         old["imports"].append(EXTRA)
         old["exports"].append(EXTRA)
         gate.check(self.rows, self.sources | {EXTRA}, self.baseline)
         old["exports"].pop()
-        with self.assertRaisesRegex(ValueError, "lost reexport Harmonia.Distributed.allocate"):
+        with self.assertRaisesRegex(ValueError, "lost reexport Harmonia.Distributed.Timing.threshold"):
             gate.check(self.rows, self.sources | {EXTRA}, self.baseline)
 
     def test_missing_declaration(self):
@@ -150,6 +152,7 @@ class CompatibilityTest(unittest.TestCase):
         for module, dep in [
             ("Harmonia.Examples.Foundation", "Std"),
             ("Harmonia.Distributed.Network", "Lean.Elab"),
+            ("Harmonia.Distributed.Network", "Harmonia.Examples.Foundation"),
             ("Harmonia", "Harmonia.Models.Problem"),
             ("Harmonia", "Harmonia.CS.Occurrence"),
             ("Harmonia.CS.IOA", "Harmonia.Distributed.Network"),
@@ -162,6 +165,20 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.Core.Execution", "Harmonia.Examples.Foundation"),
             ("Harmonia.Verification.Replay", "Harmonia.Models.Cases"),
             ("Harmonia.Distributed", "Harmonia.Distributed.Models.Storage"),
+            ("Harmonia.Distributed", "Harmonia.Distributed.Theory.Tasks"),
+            ("Harmonia.Distributed", "Harmonia.Distributed.Mechanisms.FIFO"),
+            ("Harmonia.Distributed.FIFO.Service", "Harmonia.Distributed.FIFO"),
+            ("Harmonia.Distributed.Mechanisms.FIFO", "Harmonia.Distributed.Algorithms.FIFO"),
+            ("Harmonia.Distributed.Mechanisms.Service", "Harmonia.Distributed.FIFO"),
+            ("Harmonia.Distributed.Theory", "Harmonia.Distributed.Algorithms.FloodSet"),
+            ("Harmonia.Distributed.Theory.CAP", "Harmonia.VerifiedProtocols.Implementation.QuorumLease"),
+            ("Harmonia.Distributed.Theory.Tasks", "Harmonia.CS.Problem"),
+            ("Harmonia.Distributed.Theory.Solvability", "Harmonia.Models.Cases.Lease"),
+            ("Harmonia.Distributed.Coordination.Commit", "Harmonia.Distributed.Semantics"),
+            ("Harmonia.Distributed.Coordination.Tags", "Harmonia.Distributed.Coordination.Fencing"),
+            ("Harmonia.Distributed.Algorithms.QuorumLease", "Harmonia.Distributed.Algorithms.TwoPhaseCommit"),
+            ("Harmonia.Distributed.Algorithms.BFTQuorumCommit", "Harmonia.Verification.Replay"),
+            ("Harmonia.Distributed.Algorithms.TwoPhaseCommit", "Harmonia.VerifiedProtocols.TwoPhaseCommit"),
             ("Harmonia.Distributed.Core", "Harmonia.Core.TransitionSystem"),
             ("Harmonia.Distributed.Core.DecisionTask", "Harmonia.Core.TransitionSystem"),
             ("Harmonia.Distributed.Core.Joint", "Harmonia.Distributed.Network"),
@@ -234,6 +251,9 @@ class CompatibilityTest(unittest.TestCase):
         execution = "Harmonia.Core.Execution"
         information = "Harmonia.Core.Information"
         network = {"Harmonia.Distributed.Membership", "Harmonia.Distributed.Protocol"}
+        projection = {transition, execution, "Harmonia.Core.Projection"}
+        decision = "Harmonia.Distributed.Core.DecisionTask"
+        tasks = "Harmonia.Distributed.Theory.Tasks"
         expected = {
             information: set(),
             "Harmonia.Distributed.Network": network,
@@ -243,14 +263,26 @@ class CompatibilityTest(unittest.TestCase):
             "Harmonia.CS.Occurrence": set(),
             "Harmonia.CS.Respects": {information},
             "Harmonia.CS.IOA": {transition, execution, "Harmonia.CS.Interface"},
-            "Harmonia.Distributed.Core.DecisionTask": set(),
+            decision: set(),
+            tasks: {decision},
+            "Harmonia.Distributed.Theory.Solvability": {
+                transition, execution, information, "Harmonia.CS.Execution.History",
+                "Harmonia.CS.Information", "Harmonia.CS.Observation", "Harmonia.CS.Problem",
+                "Harmonia.CS.Solvability"},
+            "Harmonia.Distributed.FIFO.Service": projection,
+            "Harmonia.Distributed.Mechanisms.Service": projection,
+            "Harmonia.Distributed.Mechanisms.FIFO": {
+                *projection, "Harmonia.Distributed.FIFO.Service", "Harmonia.Distributed.Mechanisms.Service"},
         }
         for protocol in PROTOCOLS:
-            expected["Harmonia.VerifiedProtocols.Implementation." + protocol] = {
+            impl = "Harmonia.VerifiedProtocols.Implementation." + protocol
+            expected[impl] = {
                 *network, "Harmonia.Distributed.Network", "Harmonia.Distributed.Semantics",
                 "Harmonia.Distributed.Properties", "Harmonia.Theorems.Quorum", transition,
                 execution, "Harmonia.Core.Invariant", "Harmonia.Core.Refinement",
             }
+            expected["Harmonia.Distributed.Algorithms." + protocol] = {
+                *expected[impl], impl, tasks, decision}
         for root, deps in expected.items():
             with self.subTest(root=root):
                 self.assertEqual(gate.closure(graph, root) - {root}, deps)
@@ -294,6 +326,12 @@ class CompatibilityTest(unittest.TestCase):
             "Harmonia.Models.Buffered": "Harmonia.Distributed.Semantics.Buffered",
             "Harmonia.Verification.FloodReplay": "Harmonia.Verification.FloodSet.Replay",
             "Harmonia.Distributed.Information": "Harmonia.Core.Information",
+            "Harmonia.Theorems.CAP": "Harmonia.Distributed.Theory.CAP",
+            "Harmonia.Theorems.FLPBounds": "Harmonia.Distributed.Theory.FLP",
+            "Harmonia.Distributed.Weak": "Harmonia.Distributed.Theory.Consistency",
+            "Harmonia.Distributed.Grow": "Harmonia.Distributed.Theory.Merging",
+            "Harmonia.Theorems.Quorum": "Harmonia.Distributed.Mechanisms.Quorum",
+            "Harmonia.Distributed.Ballots": "Harmonia.Distributed.Mechanisms.Ballots",
         }
         for name in PROTOCOLS:
             moves[f"Harmonia.VerifiedProtocols.{name}"] = (

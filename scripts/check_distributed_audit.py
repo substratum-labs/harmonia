@@ -87,6 +87,7 @@ def module_name(root, path):
 # choice disabled. The concrete Semantics module remains in the legacy audit.
 PLATFORM_DISTRIBUTED = (
     'Harmonia.Distributed.Core', 'Harmonia.Distributed.Models',
+    'Harmonia.Distributed.Theory', 'Harmonia.Distributed.Mechanisms',
     'Harmonia.Distributed.Algorithms', 'Harmonia.Distributed.Semantics.Rounds',
     'Harmonia.Distributed.Semantics.Buffered',
 )

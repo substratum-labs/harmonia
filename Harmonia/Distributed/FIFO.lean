@@ -1,3 +1,4 @@
+import Harmonia.Distributed.FIFO.Service
 import Harmonia.Core.WeakSimulation
 
 /-!
@@ -17,17 +18,6 @@ namespace Harmonia.Distributed.FIFO
 open Harmonia.Foundation
 
 variable {α : Type}
-
-inductive Event (α : Type) where
-  | accept (item : α)
-  | deliver (item : α)
-
-inductive QueueStep : List α → Event α → List α → Prop where
-  | accept : QueueStep q (.accept x) (q ++ [x])
-  | deliver : QueueStep (x :: q) (.deliver x) q
-
-def ideal : TransitionSystem (List α) Unit (Event α) :=
-  ⟨(· = []), fun q _ => QueueStep q⟩
 
 structure Packet (α : Type) where
   seq : Nat

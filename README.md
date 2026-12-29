@@ -30,7 +30,7 @@ The [full protocol model](Harmonia/VerifiedProtocols/Implementation/QuorumLease.
 | --- | --- |
 | State machines | [Transition systems](Harmonia/Core/TransitionSystem.lean), finite executions, inductive invariants, and [forward simulation](Harmonia/Core/Refinement.lean). |
 | Distributed systems | An [asynchronous message-passing model](Harmonia/Distributed.lean) with configurable fault profiles, including message loss, duplication, arbitrary delivery order, and crash recovery with durable and volatile state. |
-| Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [FLP](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
+| Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [the FLP result on uniform decision bounds](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
 | Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/Implementation/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/Implementation/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
 
 ## Open systems and finite evidence
@@ -48,6 +48,33 @@ example : MinimumWitness true false 0 1 := minimumReplay true false 0 1 (by deci
 ```
 
 Run `lake build platformAudit` to check these modules and tests. See [external model checking](adapters/veil/README.md) for the two supported FloodSet queries and [optional Lean adapters](adapters/README.md) for Mathlib and CSLib.
+
+### Finite decisions and service contracts
+
+For a smaller import, choose a module under `Harmonia.Distributed`. The imports below reuse the original definitions and theorem namespaces.
+
+| Import suffix | What it provides |
+| --- | --- |
+| [`Theory.Tasks`](Harmonia/Distributed/Theory/Tasks.lean) | `Core.DecisionTask` checks input origin, agreement, participation and completion for a nonempty required set by a fixed deadline. |
+| [`Theory.Solvability`](Harmonia/Distributed/Theory/Solvability.lean) | `Harmonia.CS.FiniteProblem` separates safety on all admitted finite histories from the existence of a successful history for each useful, allowed input and environment. |
+| `Theory.CAP`, `Theory.Consistency`, `Theory.Merging`, `Theory.FLP` | Partition replay, register and causal consistency, grow-only merge laws and the absence of a uniform finite decision bound. |
+| `Mechanisms.Quorum`, `Mechanisms.Ballots`, `Mechanisms.Commit`, `Mechanisms.Tags`, `Mechanisms.Fencing` | Quorum intersection, ballot agreement, commit certificates, tag write-back and durable epoch checks. |
+
+[`Models.Decision`](Harmonia/Distributed/Models/Decision.lean) connects these decision requirements to finite histories. The [three-node FloodSet example](Harmonia/Models/Cases/FloodSet/Solvability.lean) proves that both survivors answer by round two under its stated schedule assumptions.
+
+Import [`Mechanisms.FIFO`](Harmonia/Distributed/Mechanisms/FIFO.lean) to prove a client property using only the ideal queue. [`Algorithms.FIFO`](Harmonia/Distributed/Algorithms/FIFO.lean) adds the packet implementation and its weak simulation. For example, a consumer can erase sequence numbers and retain delivery order.
+
+```lean
+import Harmonia.Distributed.Algorithms.FIFO
+
+open Harmonia.Foundation Harmonia.Distributed.FIFO
+
+example {α : Type} {w : List (Event (Packet α))} (run : VisibleTrace concrete id w) :
+    (deliveredItems w).map Packet.payload <+: (acceptedItems w).map Packet.payload :=
+  payload_delivery_prefix run
+```
+
+The result permits an undelivered suffix. Trace inclusion transfers no fairness or eventual delivery. The [protocol imports](ARCHITECTURE.md#protocol-safety) reuse the agreement predicate for recorded decisions. They make no completion claim.
 
 ## ⚡ Quick start
 

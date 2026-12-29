@@ -20,6 +20,36 @@ class ModelModuleTests(unittest.TestCase):
         path = self.root / source
         path.write_text(f"import {module}\n" + path.read_text())
 
+    def test_provider_independence(self):
+        for source, dep in [
+            ("FIFO.Service", "FIFO"),
+            ("Mechanisms.FIFO", "FIFO"),
+            ("Mechanisms.Service", "Algorithms.FIFO"),
+            ("Theory.Tasks", "Algorithms.FloodSet"),
+            ("Theory.Solvability", "Algorithms.Lease"),
+            ("Theory.Consistency", "Algorithms.TwoPhaseCommit"),
+            ("Theory", "Algorithms.TwoPhaseCommit"),
+            ("Mechanisms", "Algorithms.FIFO"),
+            ("Coordination.Commit", "Semantics"),
+            ("Coordination.Tags", "Coordination.Fencing"),
+        ]:
+            path = self.root / "Harmonia/Distributed" / (source.replace(".", "/") + ".lean")
+            original = path.read_text()
+            with self.subTest(source=source):
+                try:
+                    self.add_import(path, "Harmonia.Distributed." + dep)
+                    with self.assertRaisesRegex(ValueError, "forbidden import"):
+                        check(self.root)
+                finally:
+                    path.write_text(original)
+
+    def test_fifo_rejects_indirect_provider(self):
+        helper = self.root / "Harmonia/Distributed/Mechanisms/Helper.lean"
+        helper.write_text("import Harmonia.Distributed.FIFO\n")
+        self.add_import("Harmonia/Distributed/Mechanisms/Service.lean", "Harmonia.Distributed.Mechanisms.Helper")
+        with self.assertRaisesRegex(ValueError, r"forbidden import Harmonia\.Distributed\.Mechanisms\.Service "):
+            check(self.root)
+
     def test_direct_std_import(self):
         self.add_import("Harmonia/Models.lean", "Std")
         with self.assertRaisesRegex(ValueError, r"unexpected import by Harmonia\.Models: Std"):

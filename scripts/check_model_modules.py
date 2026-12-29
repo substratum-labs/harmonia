@@ -19,11 +19,37 @@ def check_boundaries(sources, dependencies):
     contract = {"Core.TransitionSystem", "Core.Information", "CS.Interface", "CS.Respects"}
     problem = {"Core.TransitionSystem", "Core.Execution", "Core.Information", "CS.Execution.History",
                "CS.Information", "CS.Observation", "CS.Problem"}
+    execution = {"Core.TransitionSystem", "Core.Execution"}
+    projection = execution | {"Core.Projection"}
+    semantics = execution | {"Core.Invariant", "Distributed.Membership", "Distributed.Protocol",
+                             "Distributed.Network", "Distributed.Semantics"}
+    ballots = {"Theorems.Quorum", "Distributed.Ballots"}
+    queue = projection | {"Distributed.FIFO.Service", "Distributed.Mechanisms.Service"}
     limits = {
         "CS.Solvability": problem,
         "Distributed.Core.DecisionTask": set(),
         "Distributed.Core": static | {"Distributed.Core.Decisions", "Distributed.Core.DecisionTask",
                                       "Distributed.Core.Joint", "Distributed.Core.Participation"},
+        "Distributed.Theory.Tasks": {"Distributed.Core.DecisionTask"},
+        "Distributed.Theory.Solvability": problem | {"CS.Solvability"},
+        "Distributed.Theory.CAP": execution | {"Theorems.CAP"},
+        "Distributed.Theory.FLP": execution | {"Theorems.FLP" + part for part in
+            ("", "Initial", "Indistinguishability", "Extension", "Inputs", "Bounds")},
+        "Distributed.Theory.Consistency": {"Distributed.History", "Distributed.Register", "Distributed.Weak"},
+        "Distributed.Theory.Merging": {"Distributed.Grow"},
+        "Distributed.Coordination.Commit": ballots,
+        "Distributed.Coordination.Tags": ballots,
+        "Distributed.Coordination.Fencing": semantics,
+        "Distributed.Mechanisms.Quorum": {"Theorems.Quorum"},
+        "Distributed.Mechanisms.Ballots": ballots,
+        "Distributed.Mechanisms.Commit": ballots | {"Distributed.Coordination.Commit"},
+        "Distributed.Mechanisms.Tags": ballots | {"Distributed.Coordination.Tags"},
+        "Distributed.Mechanisms.Fencing": semantics | {"Distributed.Coordination.Fencing"},
+        "Distributed.FIFO.Service": projection,
+        "Distributed.Mechanisms.Service": projection,
+        "Distributed.Mechanisms.FIFO": queue,
+        "Distributed.Algorithms.FIFO": queue | {"Core.WeakSimulation", "Core.Refinement",
+            "Core.Invariant", "Distributed.FIFO", "Distributed.Mechanisms.FIFO"},
         "Distributed.Models.Decision": problem | {"Distributed.Core.DecisionTask"},
         "Distributed.Models.Rounds": rounds,
         "Distributed.Models.RequestResponse": contract,
@@ -34,6 +60,12 @@ def check_boundaries(sources, dependencies):
         "Distributed.Algorithms.Lease": contract | {"Distributed.Models.RequestResponse",
                                                     "Distributed.Models.Storage"},
     }
+    for protocol in ("QuorumLease", "TwoPhaseCommit", "BFTQuorumCommit"):
+        limits["Distributed.Algorithms." + protocol] = semantics | {
+            "Core.Refinement", "Theorems.Quorum", "Distributed.Properties",
+            "Distributed.Core.DecisionTask", "Distributed.Theory.Tasks",
+            "VerifiedProtocols.Implementation." + protocol,
+        }
     for name, allowed in limits.items():
         source = "Harmonia." + name
         for dep in dependencies(source) - {source}:
@@ -41,6 +73,8 @@ def check_boundaries(sources, dependencies):
                 raise ValueError(f"forbidden import {source} -> {dep}")
 
     cases = {"FloodSet", "Lease"}
+    providers = ("Harmonia.Distributed.Algorithms.", "Harmonia.Models.Cases.",
+                 "Harmonia.VerifiedProtocols.")
     for source in sorted(sources):
         parts = source.split(".")
         semantic = len(parts) > 1 and parts[1] in {"Models", "Distributed"}
@@ -48,7 +82,11 @@ def check_boundaries(sources, dependencies):
         if not semantic and not own_case:
             continue
         buffered = source in {"Harmonia.Models.Buffered", "Harmonia.Distributed.Semantics.Buffered"}
+        generic = (source + ".").startswith(("Harmonia.Distributed.Theory.",
+                                             "Harmonia.Distributed.Mechanisms."))
         for dep in dependencies(source) - {source}:
+            if generic and (dep == "Harmonia.Distributed.FIFO" or (dep + ".").startswith(providers)):
+                raise ValueError(f"forbidden import {source} -> {dep}")
             if semantic and (dep == "Harmonia.Verification" or dep.startswith("Harmonia.Verification.")):
                 raise ValueError(f"forbidden import {source} -> {dep}")
             if (own_case or buffered) and (cases - own_case).intersection(dep.split(".")):
