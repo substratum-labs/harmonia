@@ -4,7 +4,8 @@
 
 The following modules extend the transition system used by the default library. They can be imported independently of the umbrella import.
 
-* [Composition](Harmonia/Composition/IOA.lean) synchronizes shared actions of compatible automata. Reconstruction in `product_schedule_iff` needs a single covered word whose projections each component can execute. Hiding removes selected outputs from the visible trace.
+* [Harmonia.CS.IOA](Harmonia/CS/IOA.lean) synchronizes shared actions of compatible automata. Reconstruction in `product_schedule_iff` needs a single covered word whose projections each component can execute. Hiding removes selected outputs from the visible trace.
+* [Harmonia.CS](Harmonia/CS.lean) also exports [roles](Harmonia/CS/Interface.lean), [view-based decisions](Harmonia/CS/Respects.lean) and [occurrences](Harmonia/CS/Occurrence.lean). These modules keep the `Harmonia.Composition` namespace and need no network model. The original composition imports also expose [send occurrences and allocation](Harmonia/Composition/Network.lean).
 * [Models](Harmonia/Models.lean) keeps joint round schedules, request handling and buffered delivery explicit. A [claim](Harmonia/Models/Problem.lean) fixes a candidate, an assumption and a goal. It ranges over allowed instances and valid finite histories satisfying the assumption. Nonvacuity and successful service have separate definitions.
 * [Replay](Harmonia/Verification/Replay.lean) validates the initial state and every labeled step before checking state and edge predicates. Import `Harmonia.Verification.Replay` for the generic checker without the example protocols. A clear route covers that execution alone. [Finite certificates](Harmonia/Verification/Safety.lean) require coverage of the initial states and labeled successors, plus closure of the proposed state set. [Examples](Harmonia/Verification/Evidence.lean) connect witnesses to scoped claims.
 
@@ -83,6 +84,8 @@ Self-contained, mechanized proofs of foundational distributed systems results us
 - **Logical Time (`Causal.lean`, `Lamport.lean`, `VectorClock.lean`)**: Formalizes Lamport's happened-before relation ($\prec$), scalar clock monotonicity ($a \prec b \implies C(a) < C(b)$), and the Mattern/Fidge canonical Vector Clock isomorphism ($a \prec b \iff V(a) < V(b)$).
 
 ### Layer 4: Verified Protocols (`Harmonia/VerifiedProtocols/`)
+
+Import `Harmonia.VerifiedProtocols.Implementation.QuorumLease`, `Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit` or `Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit` for a single protocol over `Harmonia.Distributed.Properties`. The original per-protocol imports also reexport all of `Harmonia.Distributed`.
 
 Combines Layers 1, 2, and 3 into end-to-end verified protocol implementations across three canonical distributed coordination regimes:
 - **Fenced Quorum Lease (`QuorumLease.lean`)**: Models a multi-node cluster electing epoch leaders and committing values with epoch fencing over `Harmonia.Distributed`:

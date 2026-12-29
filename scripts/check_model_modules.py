@@ -11,7 +11,7 @@ def modules(root, name):
 
 
 def check(root):
-    entries = ("Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
+    entries = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
     production = set()
     production_closure = set()
     for entry in entries:

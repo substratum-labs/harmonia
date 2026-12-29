@@ -20,9 +20,9 @@ The library builds with Lean's bundled libraries and has no external package dep
 
 A group of three nodes uses two votes to certify a leader for an epoch. If each voter records at most one leader per epoch and retains that record across restarts, any two certificates for that epoch must agree on the leader. The [small Lean example](site/FencedLeaseExample.lean) proves this by showing that votes persist along executions and that the two quorums share a voter.
 
-The [full protocol model](Harmonia/VerifiedProtocols/QuorumLease.lean) goes further. Its `fenced_commit_safety` theorem proves that any two durable commits recorded for the same epoch in a reachable state agree on both the leader and the value, under the model's fault assumptions.
+The [full protocol model](Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean) goes further. Its `fenced_commit_safety` theorem proves that any two durable commits recorded for the same epoch in a reachable state agree on both the leader and the value, under the model's fault assumptions.
 
-[Walk through the example on the website](https://substratumlabs.ai/harmonia/) · [Read the full Lean proof](Harmonia/VerifiedProtocols/QuorumLease.lean)
+[Walk through the example on the website](https://substratumlabs.ai/harmonia/) · [Read the full Lean proof](Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean)
 
 ## 📚 What's inside
 
@@ -31,11 +31,11 @@ The [full protocol model](Harmonia/VerifiedProtocols/QuorumLease.lean) goes furt
 | State machines | [Transition systems](Harmonia/Core/TransitionSystem.lean), finite executions, inductive invariants, and [forward simulation](Harmonia/Core/Refinement.lean). |
 | Distributed systems | An [asynchronous message-passing model](Harmonia/Distributed.lean) with configurable fault profiles, including message loss, duplication, arbitrary delivery order, and crash recovery with durable and volatile state. |
 | Classical results | [Crash- and Byzantine-fault quorum intersection](Harmonia/Theorems/Quorum.lean), [CAP](Harmonia/Theorems/CAP.lean), [FLP](docs/FLP-proof-status.md), and [Lamport and vector clocks](docs/causal-clocks.md). |
-| Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
+| Verified protocols | [Fenced quorum lease](Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean), [two-phase commit](Harmonia/VerifiedProtocols/Implementation/TwoPhaseCommit.lean), and [single-shot Byzantine quorum commit](Harmonia/VerifiedProtocols/Implementation/BFTQuorumCommit.lean). Each includes safety theorems and a forward simulation to an abstract specification. |
 
 ## Open systems and finite evidence
 
-In this checkout, import [Harmonia.Composition](Harmonia/Composition.lean) for input-enabled automata, [Harmonia.Models](Harmonia/Models.lean) for rounds, request-response, buffered delivery and finite claims, or [Harmonia.Verification](Harmonia/Verification.lean) for checked evidence. These opt-in modules are separate from the default import and postdate the v0.3.0 pin below.
+In this checkout, import [Harmonia.CS.IOA](Harmonia/CS/IOA.lean) for input-enabled automata, [Harmonia.Composition](Harmonia/Composition.lean) for automata and network operations, [Harmonia.Models](Harmonia/Models.lean) for rounds, request-response, buffered delivery and finite claims, or [Harmonia.Verification](Harmonia/Verification.lean) for checked evidence. These opt-in modules are separate from the default import and postdate the v0.3.0 pin below.
 
 In the following example, a node with the only zero input sends to one of two survivors before stopping. They choose different minima after one round.
 

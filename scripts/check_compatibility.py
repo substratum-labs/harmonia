@@ -19,15 +19,21 @@ from check_distributed_audit import scrub
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "scripts/compatibility.json"
-OPTIONAL = ("Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
+OPTIONAL = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
 ROOTS = ("Harmonia", *OPTIONAL, "Harmonia.Examples.Foundation", "Harmonia.Examples.Distributed")
 GENERIC = ("Harmonia.Verification.Safety", "Harmonia.Verification.Replay")
 # Extend explicitly when a new generic dependency is introduced. Concrete
 # verification and network modules must not enter through a shared helper.
-GENERIC_MODULES = {
-    *GENERIC, "Harmonia.Models.Problem", "Harmonia.Core.TransitionSystem",
+CORE_MODULES = {
+    "Harmonia.Core.Information", "Harmonia.Core.TransitionSystem",
     "Harmonia.Core.Execution", "Harmonia.Core.Invariant", "Harmonia.Core.Refinement",
     "Harmonia.Core.Projection", "Harmonia.Core.WeakSimulation",
+}
+GENERIC_MODULES = {*GENERIC, "Harmonia.Models.Problem", *CORE_MODULES}
+PROTOCOL_DISTRIBUTED = {
+    "Harmonia.Distributed.Membership", "Harmonia.Distributed.Protocol",
+    "Harmonia.Distributed.Network", "Harmonia.Distributed.Semantics",
+    "Harmonia.Distributed.Properties",
 }
 FORBIDDEN = re.compile(r"\b(?:sorry|admit|sorryAx|axiom|native_decide|unsafe|Classical\.choice)\b")
 
@@ -103,10 +109,25 @@ def inventory(rows, disk):
     for dep in closure(imports, "Harmonia"):
         if any(under(dep, opt) for opt in OPTIONAL):
             raise ValueError(f"forbidden import Harmonia -> {dep}")
-    for root in GENERIC:
+    # Check the lower layers independently, even when no generic checker imports them.
+    for root in (*GENERIC, *sorted(m for m in imports if under(m, "Harmonia.CS"))):
+        allowed = GENERIC_MODULES if root in GENERIC else CORE_MODULES
         for dep in closure(imports, root):
-            concrete = {"Cases", "Distributed", "Examples", "Network"}.intersection(dep.split("."))
-            if dep not in GENERIC_MODULES and (not under(dep, "Harmonia.CS") or concrete):
+            concrete = {"Cases", "Distributed", "Examples", "Models", "Network",
+                        "Verification"}.intersection(dep.split("."))
+            if dep not in allowed and (not under(dep, "Harmonia.CS") or concrete):
+                raise ValueError(f"forbidden import {root} -> {dep}")
+    for root in sorted(m for m in imports if under(m, "Harmonia.Core")):
+        for dep in closure(imports, root) - {root}:
+            if dep not in CORE_MODULES:
+                raise ValueError(f"forbidden import {root} -> {dep}")
+    for root in sorted(m for m in imports if under(m, "Harmonia.VerifiedProtocols.Implementation")):
+        if "Harmonia.Distributed.Properties" not in imports[root]:
+            raise ValueError(f"missing import {root} -> Harmonia.Distributed.Properties")
+        for dep in closure(imports, root) - {root}:
+            if ((under(dep, "Harmonia.Distributed") and dep not in PROTOCOL_DISTRIBUTED)
+                    or under(dep, "Harmonia.VerifiedProtocols")
+                    or any(under(dep, opt) for opt in OPTIONAL)):
                 raise ValueError(f"forbidden import {root} -> {dep}")
 
 

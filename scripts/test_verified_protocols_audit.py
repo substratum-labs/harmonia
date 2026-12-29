@@ -25,11 +25,14 @@ class VerifiedProtocolsAuditTests(unittest.TestCase):
                    "import Harmonia.VerifiedProtocols.QuorumLease\n"
                    "import Harmonia.VerifiedProtocols.TwoPhaseCommit\n"
                    "import Harmonia.VerifiedProtocols.BFTQuorumCommit\n")
-        self.write("Harmonia/VerifiedProtocols/QuorumLease.lean",
+        for module in ("QuorumLease", "TwoPhaseCommit", "BFTQuorumCommit"):
+            self.write(f"Harmonia/VerifiedProtocols/{module}.lean",
+                       f"import Harmonia.VerifiedProtocols.Implementation.{module}\n")
+        self.write("Harmonia/VerifiedProtocols/Implementation/QuorumLease.lean",
                    "import Init\nnamespace Harmonia.VerifiedProtocols.QuorumLease\n"
                    "theorem witness : True := True.intro\nend Harmonia.VerifiedProtocols.QuorumLease\n")
         for module in ("TwoPhaseCommit", "BFTQuorumCommit"):
-            self.write(f"Harmonia/VerifiedProtocols/{module}.lean", "import Init\n")
+            self.write(f"Harmonia/VerifiedProtocols/Implementation/{module}.lean", "import Init\n")
         self.write("HarmoniaTests/VerifiedProtocolsTest.lean", "import Harmonia.VerifiedProtocols\n")
 
     def write(self, name, text):
@@ -49,6 +52,17 @@ class VerifiedProtocolsAuditTests(unittest.TestCase):
     def test_unmanifested_protocol_module(self):
         self.write("Harmonia/VerifiedProtocols/Nested/Hidden.lean", "import Init\n")
         with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+            audit.check_static(self.root)
+
+    def test_uncovered_implementation(self):
+        self.write("Harmonia/VerifiedProtocols/QuorumLease.lean", "import Init\n")
+        with self.assertRaisesRegex(ValueError, "uncovered certified.*Implementation.QuorumLease"):
+            audit.check_static(self.root)
+
+    def test_tainted_implementation(self):
+        self.write("Harmonia/VerifiedProtocols/Implementation/TwoPhaseCommit.lean",
+                   "axiom unchecked : False\n")
+        with self.assertRaisesRegex(ValueError, "forbidden certified source token axiom"):
             audit.check_static(self.root)
 
     def test_unmanifested_nested_probe(self):

@@ -1,3 +1,4 @@
+import Harmonia.CS
 import Harmonia.Composition
 import Harmonia.Models
 import Harmonia.Verification
@@ -15,7 +16,7 @@ open Lean HarmoniaAudit
 -- Select by source, even when a theorem lives outside the expected namespace.
 run_cmd do
   let env ← getEnv
-  for root in [`Harmonia.Composition, `Harmonia.Models, `Harmonia.Verification,
+  for root in [`Harmonia.CS, `Harmonia.Composition, `Harmonia.Models, `Harmonia.Verification,
                `HarmoniaTests.Platform] do
     auditSelected (fun n => root.isPrefixOf (sourceModule env n))
       root.toString true (root.toString ++ " PASS") false

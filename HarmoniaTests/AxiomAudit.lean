@@ -1,3 +1,4 @@
+import Harmonia.Core.Information
 import HarmoniaTests.Foundations
 import HarmoniaTests.InvariantProbes
 import HarmoniaTests.RefinementProbes

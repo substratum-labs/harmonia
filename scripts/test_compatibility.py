@@ -8,6 +8,8 @@ import unittest
 
 import check_compatibility as gate
 
+PROTOCOLS = ("QuorumLease", "TwoPhaseCommit", "BFTQuorumCommit")
+
 # Compile hostile declarations only in a disposable module, outside every Lake target.
 EXTRA = "Harmonia.Examples.Mutation"
 FIXTURE = """
@@ -149,6 +151,12 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.Examples.Foundation", "Std"),
             ("Harmonia.Distributed.Network", "Lean.Elab"),
             ("Harmonia", "Harmonia.Models.Problem"),
+            ("Harmonia", "Harmonia.CS.Occurrence"),
+            ("Harmonia.CS.IOA", "Harmonia.Distributed.Network"),
+            ("Harmonia.CS.Interface", "Harmonia.Verification.Safety"),
+            ("Harmonia.CS.Occurrence", "Harmonia.Models.Problem"),
+            ("Harmonia.CS.Respects", "Harmonia.Distributed.Information"),
+            ("Harmonia.Core.Information", "Harmonia.Distributed.Network"),
             ("Harmonia.Models.Problem", "Harmonia.Distributed.Network"),
             ("Harmonia.Core.Execution", "Harmonia.Examples.Foundation"),
             ("Harmonia.Verification.Replay", "Harmonia.Models.Cases"),
@@ -169,6 +177,97 @@ class CompatibilityTest(unittest.TestCase):
         self.rows[helper]["imports"].append("Harmonia.Distributed.Information")
         with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.Verification.Safety"):
             gate.inventory(self.rows, self.sources | {helper})
+
+    def test_cs_import_through_new_module(self):
+        helper = "Harmonia.CS.Helper"
+        self.rows[helper] = dict(self.extra, name=helper, imports=["Init"])
+        self.rows["Harmonia.Composition.Interface"]["imports"].append(helper)
+        gate.inventory(self.rows, self.sources | {helper})
+        self.rows[helper]["imports"].append("Harmonia.Distributed.Network")
+        with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.CS.Helper"):
+            gate.inventory(self.rows, self.sources | {helper})
+
+    def test_foundation_imports_network(self):
+        self.rows["Harmonia.Core.WeakSimulation"]["imports"].append(
+            "Harmonia.Distributed.Network")
+        with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.Core.WeakSimulation"):
+            self.check()
+
+    def test_protocol_imports(self):
+        for protocol in PROTOCOLS:
+            root = "Harmonia.VerifiedProtocols.Implementation." + protocol
+            with self.subTest(root=root):
+                self.rows[root]["imports"].append("Harmonia.Distributed")
+                with self.assertRaisesRegex(ValueError, "forbidden import " + root):
+                    self.check()
+                self.rows[root]["imports"].pop()
+        self.rows["Harmonia.Distributed.Properties"]["imports"].append(
+            "Harmonia.Distributed.FIFO")
+        with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.VerifiedProtocols"):
+            self.check()
+
+    def test_isolated_imports(self):
+        graph = {m: {d for d in r["imports"] if gate.under(d, "Harmonia")}
+                 for m, r in self.rows.items()}
+        transition = "Harmonia.Core.TransitionSystem"
+        execution = "Harmonia.Core.Execution"
+        information = "Harmonia.Core.Information"
+        network = {"Harmonia.Distributed.Membership", "Harmonia.Distributed.Protocol"}
+        expected = {
+            information: set(),
+            "Harmonia.Distributed.Network": network,
+            "Harmonia.Composition.Network": {*network, "Harmonia.Distributed.Network",
+                                             "Harmonia.CS.Occurrence"},
+            "Harmonia.CS.Interface": {transition},
+            "Harmonia.CS.Occurrence": set(),
+            "Harmonia.CS.Respects": {information},
+            "Harmonia.CS.IOA": {transition, execution, "Harmonia.CS.Interface"},
+        }
+        for protocol in PROTOCOLS:
+            expected["Harmonia.VerifiedProtocols.Implementation." + protocol] = {
+                *network, "Harmonia.Distributed.Network", "Harmonia.Distributed.Semantics",
+                "Harmonia.Distributed.Properties", "Harmonia.Theorems.Quorum", transition,
+                execution, "Harmonia.Core.Invariant", "Harmonia.Core.Refinement",
+            }
+        for root, deps in expected.items():
+            with self.subTest(root=root):
+                self.assertEqual(gate.closure(graph, root) - {root}, deps)
+
+    def test_legacy_import_paths(self):
+        # A facade still reexports the old modules even after their declarations move.
+        old = self.baseline["exports"]
+        current = gate.snapshot(self.rows)["exports"]
+        for root in old:
+            with self.subTest(root=root):
+                self.assertLessEqual(gate.closure(old, root), gate.closure(current, root))
+
+    def test_implementation_exports(self):
+        # A compatibility facade alone must not supply any part of the narrow API.
+        current = gate.snapshot(self.rows)
+        moves = {
+            "Harmonia.Composition.IOA": "Harmonia.CS.IOA",
+            "Harmonia.Distributed.Information": "Harmonia.Core.Information",
+        }
+        for name in PROTOCOLS:
+            moves[f"Harmonia.VerifiedProtocols.{name}"] = (
+                f"Harmonia.VerifiedProtocols.Implementation.{name}")
+        for legacy, narrow in moves.items():
+            with self.subTest(narrow=narrow):
+                visible = gate.closure(current["exports"], narrow)
+                names = {n for m in visible for n in current["declarations"][m]}
+                self.assertLessEqual(self.baseline["declarations"][legacy].keys(), names)
+        for module, names in {
+            "Harmonia.CS.Interface": ["Role", "RoleMap", "LocallyControlled", "ExternallySupplied",
+                                      "Enabled", "Compatible", "Compatible.symm"],
+            "Harmonia.CS.Occurrence": ["Occurrence", "Occurrence.mk", "Occurrence.actor",
+                                       "Occurrence.action"],
+            "Harmonia.CS.Respects": ["Respects", "respects_view", "Respects.refine",
+                                     "Respects.knows", "respects_iff_closed", "no_unseen_bit"],
+            "Harmonia.Composition.Network": ["sendOccurrence", "allocate_permitted"],
+        }.items():
+            with self.subTest(module=module):
+                self.assertLessEqual({"Harmonia.Composition." + n for n in names},
+                                     current["declarations"][module].keys())
 
 
 if __name__ == "__main__":

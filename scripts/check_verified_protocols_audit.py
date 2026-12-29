@@ -18,6 +18,9 @@ CERTIFIED = {
     "Harmonia.VerifiedProtocols.QuorumLease",
     "Harmonia.VerifiedProtocols.TwoPhaseCommit",
     "Harmonia.VerifiedProtocols.BFTQuorumCommit",
+    "Harmonia.VerifiedProtocols.Implementation.QuorumLease",
+    "Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit",
+    "Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit",
     "HarmoniaTests.VerifiedProtocolsTest",
     "HarmoniaTests.VerifiedProtocolsAxiomAudit",
 }
