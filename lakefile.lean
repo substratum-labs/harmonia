@@ -85,3 +85,15 @@ lean_lib platformAudit where
     `HarmoniaTests.Platform.Rounds,
     `HarmoniaTests.Platform.Services,
     `HarmoniaTests.PlatformAudit]
+
+lean_lib compatibilityTest where
+  roots := #[`HarmoniaTests.Compatibility.Inspect,
+    `HarmoniaTests.Compatibility.Default,
+    `HarmoniaTests.Compatibility.Distributed,
+    `HarmoniaTests.Compatibility.VerifiedProtocols,
+    `HarmoniaTests.Compatibility.Composition,
+    `HarmoniaTests.Compatibility.Models,
+    `HarmoniaTests.Compatibility.Verification,
+    `HarmoniaTests.Compatibility.Interface,
+    `HarmoniaTests.Compatibility.Protocol,
+    `HarmoniaTests.Compatibility.Examples]
