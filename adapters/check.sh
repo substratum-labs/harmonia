@@ -19,8 +19,9 @@ check_pin mathlib 69552756cd8a2d2d48763cf7279fd814d6a1224d Mathlib/Logic/Relatio
 paths=$(cd "$ref" && lake env printenv LEAN_PATH)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-mkdir -p "$work/Harmonia/Core"
-cp "$here"/../Harmonia/Core/{TransitionSystem,Execution,Invariant}.lean "$work/Harmonia/Core/"
+mkdir -p "$work"/Harmonia/{Core,CS}
+sources=(Harmonia/Core/{TransitionSystem,Execution,Invariant,Information} Harmonia/CS/Respects)
+for src in "${sources[@]}"; do cp "$here/../$src.lean" "$work/$src.lean"; done
 cp "$here"/mathlib/*.lean "$work/"
 if [[ -n ${2:-} && $2 != --mathlib-only ]]; then cp -- "$2" "$work/Consumer.lean"; fi
 cd "$work"
@@ -36,7 +37,7 @@ for pkg in Cli batteries Qq aesop proofwidgets importGraph LeanSearchClient plau
 done
 lean --version
 echo "Mathlib only: $LEAN_PATH"
-for src in Harmonia/Core/TransitionSystem Harmonia/Core/Execution Harmonia/Core/Invariant HarmoniaMathlib; do
+for src in "${sources[@]}" HarmoniaMathlib; do
   lean -o "$src.olean" "$src.lean"
 done
 lake --allow-empty env lean MathlibTests.lean
@@ -44,6 +45,16 @@ if [[ ${2:-} == --mathlib-only ]]; then exit 0; fi
 check_pin cslib ee99dd30bd1a9f466c25a51b39a5cb0bfe4d2342 Cslib/Foundations/Semantics/LTS/Basic
 add_package cslib
 echo "Adding CSLib only"
+for module in Data/List/IsChainFromTo Semantics/LTS/Execution Data/Nat/Segment \
+    Data/OmegaSequence/{Defs,Init,Flatten} Semantics/LTS/OmegaExecution; do
+  src=Cslib/Foundations/$module
+  [[ -f "$packages/cslib/.lake/build/lib/lean/$src.olean" ]] && continue
+  # Lean uses the first Cslib root for every submodule, including prebuilt imports.
+  [[ -d Cslib ]] || cp -R "$packages/cslib/.lake/build/lib/lean/Cslib" .
+  mkdir -p "$(dirname "$src")"
+  cp "$packages/cslib/$src.lean" "$src.lean"
+  lean -o "$src.olean" "$src.lean"
+done
 cp "$here"/cslib/*.lean .
 lean -o HarmoniaCslib.olean HarmoniaCslib.lean
 lake --allow-empty env lean CslibTests.lean
