@@ -35,6 +35,26 @@ class ModelModuleTests(unittest.TestCase):
         self.add_import("Harmonia/Models.lean", "Init.Data.List.Perm")
         check(self.root)
 
+    def test_semantics_rejects_checker(self):
+        self.add_import("Harmonia/Models/Buffered.lean", "Harmonia.Verification.Replay")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
+    def test_static_core_rejects_transition_system(self):
+        self.add_import("Harmonia/Distributed/Core/Decisions.lean", "Harmonia.Core.TransitionSystem")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
+    def test_evidence_rejects_transitive_case_import(self):
+        self.add_import("Harmonia/Verification/FloodSet/Replay.lean", "Harmonia.Verification.Evidence")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
+    def test_buffered_rejects_concrete_cases(self):
+        self.add_import("Harmonia/Distributed/Semantics/Buffered.lean", "Harmonia.Models.Cases.Lease")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
     def test_default_root_rejects_opt_in_models(self):
         self.add_import("Harmonia.lean", "Harmonia.Models")
         with self.assertRaisesRegex(ValueError, "optional module reached through default import"):

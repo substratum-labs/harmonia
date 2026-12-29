@@ -15,7 +15,8 @@ import re
 import subprocess
 import sys
 
-from check_distributed_audit import scrub
+from check_distributed_audit import PLATFORM_DISTRIBUTED, scrub
+from check_model_modules import check_boundaries
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "scripts/compatibility.json"
@@ -107,7 +108,7 @@ def inventory(rows, disk):
         raise ValueError(f"uncovered sources {sorted(disk - covered)}, "
                          f"unexpected modules {sorted(rows.keys() - disk)}")
     for dep in closure(imports, "Harmonia"):
-        if any(under(dep, opt) for opt in OPTIONAL):
+        if any(under(dep, opt) for opt in (*OPTIONAL, *PLATFORM_DISTRIBUTED)):
             raise ValueError(f"forbidden import Harmonia -> {dep}")
     # Check the lower layers independently, even when no generic checker imports them.
     # Report a Core violation at its source before checking the CS reexports.
@@ -130,6 +131,7 @@ def inventory(rows, disk):
                     or under(dep, "Harmonia.VerifiedProtocols")
                     or any(under(dep, opt) for opt in OPTIONAL)):
                 raise ValueError(f"forbidden import {root} -> {dep}")
+    check_boundaries(imports, lambda name: closure(imports, name))
 
 
 def digest(signature):

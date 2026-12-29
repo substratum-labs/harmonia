@@ -160,6 +160,22 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.Models.Problem", "Harmonia.Distributed.Network"),
             ("Harmonia.Core.Execution", "Harmonia.Examples.Foundation"),
             ("Harmonia.Verification.Replay", "Harmonia.Models.Cases"),
+            ("Harmonia.Distributed", "Harmonia.Distributed.Models.Storage"),
+            ("Harmonia.Distributed.Core", "Harmonia.Core.TransitionSystem"),
+            ("Harmonia.Distributed.Core.Joint", "Harmonia.Distributed.Network"),
+            ("Harmonia.Distributed.Models.Rounds", "Harmonia.Distributed.Algorithms.FloodSet"),
+            ("Harmonia.Distributed.Models.RequestResponse", "Harmonia.Distributed.Models.Storage"),
+            ("Harmonia.Distributed.Semantics.Rounds", "Harmonia.Models.Rounds"),
+            ("Harmonia.Distributed.Semantics.Buffered", "Harmonia.Verification.Replay"),
+            ("Harmonia.Distributed.Semantics.Buffered", "Harmonia.Models.Cases.Lease"),
+            ("Harmonia.Distributed.Algorithms.FloodSet", "Harmonia.Distributed.Algorithms.FloodSet.Three"),
+            ("Harmonia.Distributed.Algorithms.FloodSet.Three", "Harmonia.Distributed.RandomProgress"),
+            ("Harmonia.Distributed.Algorithms.Lease", "Harmonia.Distributed.History"),
+            ("Harmonia.Models.Cases.Lease", "Harmonia.Distributed.Algorithms.FloodSet"),
+            ("Harmonia.Models.Cases.FloodSet", "Harmonia.Distributed.Algorithms.Lease"),
+            ("Harmonia.Verification.FloodSet.Replay", "Harmonia.Verification.Evidence"),
+            ("Harmonia.Verification.FloodSet.Evidence", "Harmonia.Models.Cases.Lease"),
+            ("Harmonia.Verification.Lease.Evidence", "Harmonia.Verification.FloodSet.Evidence"),
         ]:
             with self.subTest(module=module, dep=dep):
                 self.rows[module]["imports"].append(dep)
@@ -241,11 +257,31 @@ class CompatibilityTest(unittest.TestCase):
             with self.subTest(root=root):
                 self.assertLessEqual(gate.closure(old, root), gate.closure(current, root))
 
+    def test_model_owners(self):
+        declarations = gate.snapshot(self.rows)["declarations"]
+        for module, names in {
+            "Distributed.Models.Rounds": ["Models.Round", "Models.Round.Local"],
+            "Distributed.Algorithms.FloodSet": ["Models.FloodSet.rounds", "Models.FloodSet.decision"],
+            "Distributed.Algorithms.FloodSet.Three": ["Models.FloodSet.Three.classify"],
+            "Distributed.Algorithms.FloodSet.Draws": ["Models.FloodSet.Three.draws"],
+            "Distributed.Models.RequestResponse": ["Models.RequestResponse.Contract"],
+            "Distributed.Models.Storage": ["Models.RequestResponse.Separates"],
+            "Distributed.Algorithms.Lease": ["Models.Lease.service"],
+            "Models.Cases.FloodSet": ["Models.FloodSet.Three.earlyClaim", "Models.FloodSet.Three.deadlineClaim"],
+            "Models.Cases.Lease": ["Models.Lease.writeClaim"],
+            "Verification.FloodSet.Evidence": ["Verification.earlyCounterexample"],
+            "Verification.Lease.Evidence": ["Verification.leaseCounterexample"],
+        }.items():
+            with self.subTest(module=module):
+                self.assertLessEqual({"Harmonia." + n for n in names}, declarations["Harmonia." + module].keys())
+
     def test_implementation_exports(self):
         # A compatibility facade alone must not supply any part of the narrow API.
         current = gate.snapshot(self.rows)
         moves = {
             "Harmonia.Composition.IOA": "Harmonia.CS.IOA",
+            "Harmonia.Models.Buffered": "Harmonia.Distributed.Semantics.Buffered",
+            "Harmonia.Verification.FloodReplay": "Harmonia.Verification.FloodSet.Replay",
             "Harmonia.Distributed.Information": "Harmonia.Core.Information",
         }
         for name in PROTOCOLS:

@@ -66,10 +66,10 @@ def parse_imports(source):
         if begin == i: raise AuditInventoryError('empty import declaration')
     return result
 
-def parse_manifest(source):
+def parse_manifest(source, identifier="distributedSourceModules"):
     clean = scrub(source)
-    match = re.search(r'\bdef\s+distributedSourceModules\s*:\s*Array\s+Name\s*:=\s*#\[(.*?)\]', clean, re.S)
-    if not match: raise AuditInventoryError('missing or malformed distributed source manifest')
+    match = re.search(r'\bdef\s+' + re.escape(identifier) + r'\s*:\s*Array\s+Name\s*:=\s*#\[(.*?)\]', clean, re.S)
+    if not match: raise AuditInventoryError(f'missing or malformed {identifier} manifest')
     body = match.group(1)
     names = re.findall(r'`([A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*)', body)
     residue = re.sub(r'`[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*', '', body)
@@ -82,6 +82,17 @@ def module_path(root, name):
 
 def module_name(root, path):
     return '.'.join(path.relative_to(root).with_suffix('').parts)
+
+# These opt-in sources are selected by source prefix in PlatformAudit, with
+# choice disabled. The concrete Semantics module remains in the legacy audit.
+PLATFORM_DISTRIBUTED = (
+    'Harmonia.Distributed.Core', 'Harmonia.Distributed.Models',
+    'Harmonia.Distributed.Algorithms', 'Harmonia.Distributed.Semantics.Rounds',
+    'Harmonia.Distributed.Semantics.Buffered',
+)
+
+def platform_distributed(name):
+    return any(name == base or name.startswith(base + '.') for base in PLATFORM_DISTRIBUTED)
 
 def adversarial(name):
     return name in ADVERSARIAL or name.startswith('HarmoniaTests.DistributedRejection.')
@@ -118,6 +129,15 @@ def check(root):
     for path in product:
         if not path.is_file(): raise AuditInventoryError(f'missing required certified file {path.name}')
     manifest = parse_manifest(module_path(root, 'HarmoniaTests.AuditPolicy').read_text())
+    platform = {name for name in inventory if platform_distributed(name)}
+    if platform:
+        audited = import_closure(root, 'HarmoniaTests.PlatformAudit')
+        if not platform <= audited:
+            raise AuditInventoryError(f'unimported platform sources: {sorted(platform - audited)}')
+        source = module_path(root, 'HarmoniaTests.PlatformAudit').read_text()
+        if parse_manifest(source, 'distributedPlatformRoots') != set(PLATFORM_DISTRIBUTED):
+            raise AuditInventoryError('platform root manifest mismatch')
+        inventory -= platform
     if manifest != inventory:
         raise AuditInventoryError(f'manifest mismatch: missing={sorted(inventory-manifest)}, extra={sorted(manifest-inventory)}')
     closure = import_closure(root, 'HarmoniaTests.DistributedAxiomAudit')
@@ -125,6 +145,8 @@ def check(root):
     for label, modules in [('distributed', closure), ('foundation', foundation)]:
         traps = sorted(n for n in modules if adversarial(n))
         if traps: raise AuditInventoryError(f'{label} adversarial imports: {traps}')
+    if platform & (closure | foundation):
+        raise AuditInventoryError('opt-in platform source in legacy audit')
     absent = inventory - closure
     if absent: raise AuditInventoryError(f'unimported certified source modules: {sorted(absent)}')
     # Example source edge is required independently of its declaration namespace.
@@ -132,7 +154,7 @@ def check(root):
     if 'Harmonia.Examples.Distributed' not in traces_imports:
         raise AuditInventoryError('DistributedTraces must import the example source module')
     forbidden = {'Harmonia.Core.Event', 'Harmonia.Core.Network', 'Harmonia.Core.SmallStep'}
-    for name in inventory:
+    for name in inventory | platform:
         source = module_path(root, name).read_text()
         bad = re.search(r'\b(sorry|admit|sorryAx|axiom|native_decide)\b', scrub(source))
         if bad: raise AuditInventoryError(f'forbidden certified source token {bad.group(1)} in {name}')
