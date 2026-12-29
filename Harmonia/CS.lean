@@ -8,6 +8,7 @@ import Harmonia.CS.Observation
 import Harmonia.CS.Control
 import Harmonia.CS.Specification
 import Harmonia.CS.Problem
+import Harmonia.CS.Solvability
 import Harmonia.CS.Interface
 import Harmonia.CS.Respects
 import Harmonia.CS.Occurrence

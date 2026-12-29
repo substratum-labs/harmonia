@@ -17,9 +17,14 @@ def check_boundaries(sources, dependencies):
               "CS.Observation", "CS.Occurrence"}
     rounds = {"Core.TransitionSystem", "CS.Occurrence", "Distributed.Core.Participation"}
     contract = {"Core.TransitionSystem", "Core.Information", "CS.Interface", "CS.Respects"}
+    problem = {"Core.TransitionSystem", "Core.Execution", "Core.Information", "CS.Execution.History",
+               "CS.Information", "CS.Observation", "CS.Problem"}
     limits = {
-        "Distributed.Core": static | {"Distributed.Core.Decisions", "Distributed.Core.Joint",
-                                      "Distributed.Core.Participation"},
+        "CS.Solvability": problem,
+        "Distributed.Core.DecisionTask": set(),
+        "Distributed.Core": static | {"Distributed.Core.Decisions", "Distributed.Core.DecisionTask",
+                                      "Distributed.Core.Joint", "Distributed.Core.Participation"},
+        "Distributed.Models.Decision": problem | {"Distributed.Core.DecisionTask"},
         "Distributed.Models.Rounds": rounds,
         "Distributed.Models.RequestResponse": contract,
         "Distributed.Models.Storage": set(),

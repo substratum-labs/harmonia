@@ -156,13 +156,16 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.CS.Interface", "Harmonia.Verification.Safety"),
             ("Harmonia.CS.Occurrence", "Harmonia.Models.Problem"),
             ("Harmonia.CS.Respects", "Harmonia.Distributed.Information"),
+            ("Harmonia.CS.Solvability", "Harmonia.CS.IOA"),
             ("Harmonia.Core.Information", "Harmonia.Distributed.Network"),
             ("Harmonia.Models.Problem", "Harmonia.Distributed.Network"),
             ("Harmonia.Core.Execution", "Harmonia.Examples.Foundation"),
             ("Harmonia.Verification.Replay", "Harmonia.Models.Cases"),
             ("Harmonia.Distributed", "Harmonia.Distributed.Models.Storage"),
             ("Harmonia.Distributed.Core", "Harmonia.Core.TransitionSystem"),
+            ("Harmonia.Distributed.Core.DecisionTask", "Harmonia.Core.TransitionSystem"),
             ("Harmonia.Distributed.Core.Joint", "Harmonia.Distributed.Network"),
+            ("Harmonia.Distributed.Models.Decision", "Harmonia.Distributed.Algorithms.FloodSet"),
             ("Harmonia.Distributed.Models.Rounds", "Harmonia.Distributed.Algorithms.FloodSet"),
             ("Harmonia.Distributed.Models.RequestResponse", "Harmonia.Distributed.Models.Storage"),
             ("Harmonia.Distributed.Semantics.Rounds", "Harmonia.Models.Rounds"),
@@ -173,6 +176,8 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.Distributed.Algorithms.Lease", "Harmonia.Distributed.History"),
             ("Harmonia.Models.Cases.Lease", "Harmonia.Distributed.Algorithms.FloodSet"),
             ("Harmonia.Models.Cases.FloodSet", "Harmonia.Distributed.Algorithms.Lease"),
+            ("Harmonia.Models.Cases.FloodSet.Solvability", "Harmonia.Models.Cases.Lease"),
+            ("Harmonia.Models.Cases.Lease.Solvability", "Harmonia.Verification.Lease.Evidence"),
             ("Harmonia.Verification.FloodSet.Replay", "Harmonia.Verification.Evidence"),
             ("Harmonia.Verification.FloodSet.Evidence", "Harmonia.Models.Cases.Lease"),
             ("Harmonia.Verification.Lease.Evidence", "Harmonia.Verification.FloodSet.Evidence"),
@@ -238,6 +243,7 @@ class CompatibilityTest(unittest.TestCase):
             "Harmonia.CS.Occurrence": set(),
             "Harmonia.CS.Respects": {information},
             "Harmonia.CS.IOA": {transition, execution, "Harmonia.CS.Interface"},
+            "Harmonia.Distributed.Core.DecisionTask": set(),
         }
         for protocol in PROTOCOLS:
             expected["Harmonia.VerifiedProtocols.Implementation." + protocol] = {
@@ -260,6 +266,9 @@ class CompatibilityTest(unittest.TestCase):
     def test_model_owners(self):
         declarations = gate.snapshot(self.rows)["declarations"]
         for module, names in {
+            "CS.Solvability": ["CS.FiniteProblem", "CS.FiniteProblem.Solves"],
+            "Distributed.Core.DecisionTask": ["Distributed.Core.DecisionTask"],
+            "Distributed.Models.Decision": ["Models.decisionByStep"],
             "Distributed.Models.Rounds": ["Models.Round", "Models.Round.Local"],
             "Distributed.Algorithms.FloodSet": ["Models.FloodSet.rounds", "Models.FloodSet.decision"],
             "Distributed.Algorithms.FloodSet.Three": ["Models.FloodSet.Three.classify"],
@@ -269,6 +278,8 @@ class CompatibilityTest(unittest.TestCase):
             "Distributed.Algorithms.Lease": ["Models.Lease.service"],
             "Models.Cases.FloodSet": ["Models.FloodSet.Three.earlyClaim", "Models.FloodSet.Three.deadlineClaim"],
             "Models.Cases.Lease": ["Models.Lease.writeClaim"],
+            "Models.Cases.FloodSet.Solvability": ["Models.FloodSet.Three.bounded_coverage"],
+            "Models.Cases.Lease.Solvability": ["Models.Lease.cached_impossible", "Models.Lease.strict_realizable"],
             "Verification.FloodSet.Evidence": ["Verification.earlyCounterexample"],
             "Verification.Lease.Evidence": ["Verification.leaseCounterexample"],
         }.items():

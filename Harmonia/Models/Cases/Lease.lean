@@ -21,9 +21,15 @@ def storage (policy : Policy) : Model Unit Policy Worker State Call Reply where
 def Current (s : State) (a : Call) (r : Reply) (_ : State) :=
   ∀ g, a = .worker (.commit g) → r = .accepted → g = s.current
 
-/-- No scheduling or reply assumption excludes a race. -/
+/-- Observe the whole path, preserving each request and its own prestate.
+No scheduling or reply assumption excludes a race. -/
+def writeTask : CS.FiniteTask Unit Policy State Call Reply (History State Call Reply) where
+  assumption _ _ _ := True
+  obs _ _ h := h
+  accepts _ _ := History.Every Current
+
 def writeClaim (p : Policy) : Claim (storage p) :=
-  ⟨⟨permit, fun _ _ _ _ _ h => h⟩, fun _ _ _ => True, fun _ _ => History.Every Current⟩
+  writeTask.claim ⟨permit, fun _ _ _ _ _ h => h⟩
 
 def stale : History State Call Reply :=
   .cons start (.worker .read) (.observed .first)

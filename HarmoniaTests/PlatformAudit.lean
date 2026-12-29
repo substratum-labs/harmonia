@@ -5,6 +5,7 @@ import Harmonia.Verification
 import HarmoniaTests.AuditPolicy
 import HarmoniaTests.Platform.Buffered
 import HarmoniaTests.Platform.Control
+import HarmoniaTests.Platform.DecisionTask
 import HarmoniaTests.Platform.DistributedCore
 import HarmoniaTests.Platform.DistributedRounds
 import HarmoniaTests.Platform.Evidence
@@ -12,15 +13,18 @@ import HarmoniaTests.Platform.Execution
 import HarmoniaTests.Platform.FiniteTask
 import HarmoniaTests.Platform.FloodReplay
 import HarmoniaTests.Platform.FloodSet
+import HarmoniaTests.Platform.FloodSolvability
 import HarmoniaTests.Platform.IOA
 import HarmoniaTests.Platform.Interface
 import HarmoniaTests.Platform.Lease
+import HarmoniaTests.Platform.LeaseSolvability
 import HarmoniaTests.Platform.Observation
 import HarmoniaTests.Platform.Problems
 import HarmoniaTests.Platform.RequestResponse
 import HarmoniaTests.Platform.Rounds
 import HarmoniaTests.Platform.Services
 import HarmoniaTests.Platform.Simulation
+import HarmoniaTests.Platform.Solvability
 import HarmoniaTests.Platform.Specification
 
 open Lean HarmoniaAudit

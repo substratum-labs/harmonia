@@ -45,6 +45,27 @@ class ModelModuleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "forbidden import"):
             check(self.root)
 
+    def test_decision_requirements_stand_alone(self):
+        self.add_import("Harmonia/Distributed/Core/DecisionTask.lean", "Harmonia.CS.Observation")
+        with self.assertRaisesRegex(ValueError, r"forbidden import Harmonia\.Distributed\.Core\.DecisionTask "):
+            check(self.root)
+
+    def test_decision_history_rejects_provider(self):
+        self.add_import("Harmonia/Distributed/Models/Decision.lean", "Harmonia.Distributed.Algorithms.FloodSet")
+        with self.assertRaisesRegex(ValueError, r"forbidden import Harmonia\.Distributed\.Models\.Decision "):
+            check(self.root)
+
+    def test_solvability_rejects_concrete_case(self):
+        self.add_import("Harmonia/CS/Solvability.lean", "Harmonia.Models.Cases.Lease")
+        with self.assertRaisesRegex(ValueError, r"forbidden import Harmonia\.CS\.Solvability "):
+            check(self.root)
+
+    def test_missing_solvability_probe(self):
+        audit = self.root / "HarmoniaTests/PlatformAudit.lean"
+        audit.write_text(audit.read_text().replace("import HarmoniaTests.Platform.LeaseSolvability\n", ""))
+        with self.assertRaisesRegex(ValueError, "uncovered module or test"):
+            check(self.root)
+
     def test_evidence_rejects_transitive_case_import(self):
         self.add_import("Harmonia/Verification/FloodSet/Replay.lean", "Harmonia.Verification.Evidence")
         with self.assertRaisesRegex(ValueError, "forbidden import"):

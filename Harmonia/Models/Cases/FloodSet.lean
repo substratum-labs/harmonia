@@ -1,4 +1,5 @@
 import Harmonia.Models.Problem
+import Harmonia.Distributed.Core.DecisionTask
 import Harmonia.Distributed.Algorithms.FloodSet.Three
 
 namespace Harmonia.Models
@@ -7,16 +8,18 @@ namespace FloodSet.Three
 
 /-- Compare all actual decisions at this point, including any node that may stop later. -/
 def Agree (s : State 3 Nat) :=
-  ∀ i j v w, decision (singleton 0) s i = some v →
-    decision (singleton 0) s j = some w → v = w
+  Distributed.Core.DecisionTask.Agreement (decision (singleton 0) s)
 
 /-- Node two crashes in round one. Both first-round delivery bits remain free. -/
 def earlyClaim := direct (model false 1)
   (fun h => ∃ x y, h.labels = [(first x y, ())]) (History.Terminal Agree)
 
+theorem early_witness (x y : Bool) :
+    earlyClaim.Admits () () (.cons start (first x y) () (.nil (after x y))) :=
+  ⟨trivial, ⟨rfl, first_legal x y, trivial⟩, x, y, rfl⟩
+
 theorem earlyBad : earlyClaim.Counterexample := by
-  refine ⟨(), (), .cons start (first true false) () (.nil (after true false)),
-    ⟨trivial, ⟨disagreement.1, disagreement.2.1, trivial⟩, true, false, rfl⟩, ?_⟩
+  refine ⟨(), (), _, early_witness true false, ?_⟩
   intro agree
   exact Nat.zero_ne_one (agree 0 1 0 1 disagreement.2.2.1 disagreement.2.2.2)
 
@@ -45,21 +48,25 @@ private theorem agree_two (x y : Bool) :
   intro i j v w hv hw
   exact Option.some.inj ((common i v hv).symm.trans (common j w hw))
 
+/-- The two specified broadcasts determine the terminal state of every legal replay. -/
+theorem deadline_result {h : History (State 3 Nat) (Action 3) Unit} {x y : Bool}
+    (valid : h.Valid (model false 1)) (shape : h.labels = [(first x y, ()), (later, ())]) :
+    h.last = (protocol false 1).run start (schedule x y) 2 := by
+  have path := History.execution valid.2
+  rw [show h.first = start from valid.1, shape] at path
+  cases path with
+  | cons firstStep tail =>
+    rw [show _ = after x y from firstStep.2] at tail
+    cases tail with
+    | cons secondStep rest =>
+      cases rest
+      exact secondStep.2
+
 theorem deadline_safe : deadlineClaim.Holds := by
   apply (direct_iff _ _ _).2
-  rintro h ⟨init, steps⟩ ⟨x, y, shape⟩
-  match h with
-  | .nil _ | .cons _ _ _ (.nil _) | .cons _ _ _ (.cons _ _ _ (.cons ..)) =>
-    simp [History.labels] at shape
-  | .cons s a _ (.cons m b _ (.nil t)) =>
-    simp only [History.labels, List.cons.injEq, Prod.mk.injEq] at shape
-    obtain ⟨⟨rfl, _⟩, ⟨rfl, _⟩, _⟩ := shape
-    change s = start at init
-    subst s
-    have mid : m = after x y := steps.1.2
-    subst m
-    have final : t = (protocol false 1).run start (schedule x y) 2 := steps.2.1.2
-    subst t
-    exact agree_two x y
+  rintro h valid ⟨x, y, shape⟩
+  unfold History.Terminal
+  rw [deadline_result valid shape]
+  exact agree_two x y
 end FloodSet.Three
 end Harmonia.Models
