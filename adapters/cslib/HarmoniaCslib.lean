@@ -1,8 +1,10 @@
 import Harmonia.Core.Invariant
 import Cslib.Foundations.Semantics.LTS.Basic
+import Cslib.Foundations.Semantics.LTS.OmegaExecution
 
 namespace Harmonia.Cslib
 open Harmonia.Foundation
+open _root_.Cslib (ωSequence)
 
 variable (T : TransitionSystem S A O)
 
@@ -21,6 +23,18 @@ theorem execution_iff_mTr (s : S) (xs : List (A × O)) (t : S) :
     induction h with
     | refl => exact .nil
     | stepL hs _ ih => exact .cons hs ih
+
+/-- An infinite execution checks every request and response. The initial-state
+condition `T.init (s 0)` is a separate obligation. -/
+theorem omegaExecution_iff_steps (s : Nat → S) (l : Nat → A × O) :
+    (asLTS T).OmegaExecution s l ↔ ∀ i, T.step (s i) (l i).1 (l i).2 (s (i + 1)) :=
+  Iff.rfl
+
+/-- The labels in the half-open interval `[i, j)` give a path from `s i` to `s j`. -/
+theorem execution_of_omegaExecution {s : ωSequence S} {l : ωSequence (A × O)}
+    (h : (asLTS T).OmegaExecution s l) {i j : Nat} (hij : i ≤ j) :
+    Execution T (s i) (l.extract i j) (s j) :=
+  (execution_iff_mTr T _ _ _).mpr (h.extract_mTr hij)
 
 /-- Both preservation predicates cover all legal successors of every state. -/
 theorem preserved_iff_trInv (I : S → Prop) : Preserved T I ↔ (asLTS T).TrInv I :=

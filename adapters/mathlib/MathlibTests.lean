@@ -1,6 +1,30 @@
 import HarmoniaMathlib
 
+run_cmd do
+  if (← Lean.getEnv).header.moduleNames.any (`Cslib).isPrefixOf then
+    throwError "Unexpected CSLib import"
+
 open Harmonia.Foundation Harmonia.Mathlib Relation
+open Harmonia.Composition Harmonia.Distributed.Information
+
+section
+variable {W V D : Type*} (obs : W → V) (d : W → D)
+
+example (x y : W) : SameView obs Eq x y ↔ Setoid.ker obs x y :=
+  sameView_iff_ker obs x y
+
+example : Respects (SameView obs Eq) d ↔ Function.FactorsThrough d obs :=
+  respects_iff_factorsThrough obs d
+
+example [Nonempty D] (h : Respects (SameView obs Eq) d) :
+    ∃ rule : V → D, d = rule ∘ obs :=
+  (respects_iff_exists_rule obs d).mp h
+
+-- An unobserved view can prevent a total rule when the decision type is empty.
+example (view : Empty → Unit) (decision : Empty → Empty) :
+    Respects (SameView view Eq) decision ∧ ¬ ∃ rule : Unit → Empty, decision = rule ∘ view :=
+  ⟨fun x => x.elim, fun ⟨rule, _⟩ => (rule ()).elim⟩
+end
 
 def counter : TransitionSystem Nat Unit Unit where
   init n := n = 0
@@ -27,3 +51,7 @@ example (T : TransitionSystem Nat Unit Unit) (empty : ∀ n, ¬ T.init n) :
 
 #print axioms Harmonia.Mathlib.reachable_iff_closure
 #print axioms Harmonia.Mathlib.map_closure
+#print axioms Harmonia.Mathlib.sameView_iff_ker
+#print axioms Harmonia.Mathlib.respects_iff_factorsThrough
+#print axioms Function.factorsThrough_iff
+#print axioms Harmonia.Mathlib.respects_iff_exists_rule

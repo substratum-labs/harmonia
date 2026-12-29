@@ -1,21 +1,49 @@
+import Harmonia.CS
 import Harmonia.Composition
 import Harmonia.Models
 import Harmonia.Verification
 import HarmoniaTests.AuditPolicy
+import HarmoniaTests.Platform.Buffered
+import HarmoniaTests.Platform.Control
+import HarmoniaTests.Platform.Coordination
+import HarmoniaTests.Platform.DecisionTask
+import HarmoniaTests.Platform.DistributedCore
+import HarmoniaTests.Platform.DistributedRounds
 import HarmoniaTests.Platform.Evidence
+import HarmoniaTests.Platform.Execution
+import HarmoniaTests.Platform.FIFOImplementation
+import HarmoniaTests.Platform.FIFOService
+import HarmoniaTests.Platform.FiniteTask
 import HarmoniaTests.Platform.FloodReplay
+import HarmoniaTests.Platform.FloodSet
+import HarmoniaTests.Platform.FloodSolvability
 import HarmoniaTests.Platform.IOA
 import HarmoniaTests.Platform.Interface
+import HarmoniaTests.Platform.Lease
+import HarmoniaTests.Platform.LeaseSolvability
+import HarmoniaTests.Platform.Observation
 import HarmoniaTests.Platform.Problems
+import HarmoniaTests.Platform.ProtocolSafety
+import HarmoniaTests.Platform.RequestResponse
 import HarmoniaTests.Platform.Rounds
 import HarmoniaTests.Platform.Services
+import HarmoniaTests.Platform.Simulation
+import HarmoniaTests.Platform.Solvability
+import HarmoniaTests.Platform.Specification
+import HarmoniaTests.Platform.Theory
 
 open Lean HarmoniaAudit
+
+def distributedPlatformRoots : Array Name := #[
+  `Harmonia.Distributed.Core, `Harmonia.Distributed.Models, `Harmonia.Distributed.Theory,
+  `Harmonia.Distributed.Mechanisms, `Harmonia.Distributed.Algorithms,
+  `Harmonia.Distributed.Semantics.Rounds, `Harmonia.Distributed.Semantics.Buffered]
 
 -- Select by source, even when a theorem lives outside the expected namespace.
 run_cmd do
   let env ← getEnv
-  for root in [`Harmonia.Composition, `Harmonia.Models, `Harmonia.Verification,
-               `HarmoniaTests.Platform] do
+  let roots := #[`Harmonia.CS, `Harmonia.Composition, `Harmonia.Models, `Harmonia.Verification,
+                 `HarmoniaTests.Platform]
+  for root in roots ++ distributedPlatformRoots do
     auditSelected (fun n => root.isPrefixOf (sourceModule env n))
       root.toString true (root.toString ++ " PASS") false

@@ -55,6 +55,10 @@ jobs:
         run: python3 scripts/check_verified_protocols_audit.py
       - name: Open models and finite evidence
         run: lake build platformAudit
+      - name: Public import contracts and whole-library axiom audit
+        run: python3 -B scripts/check_compatibility.py
+      - name: Compatibility and audit mutation tests
+        run: lake env python3 -B scripts/test_compatibility.py
       - name: Model inventory and isolated decoder tests
         run: python3 -B scripts/check_model_modules.py && python3 -B scripts/test_model_modules.py && python3 -B adapters/veil/test_flood.py
       - name: Isolated external consumer and clean build latency

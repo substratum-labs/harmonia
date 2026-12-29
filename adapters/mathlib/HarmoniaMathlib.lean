@@ -1,8 +1,27 @@
 import Harmonia.Core.TransitionSystem
+import Harmonia.CS.Respects
+import Mathlib.Logic.Function.Basic
 import Mathlib.Logic.Relation
+import Mathlib.Order.Setoid.Basic
 
 namespace Harmonia.Mathlib
 open Harmonia.Foundation Relation
+open Harmonia.Composition Harmonia.Distributed.Information
+
+variable {W V D : Type*}
+
+/-- Equality of observations is the kernel relation of the observer. -/
+theorem sameView_iff_ker (obs : W → V) (x y : W) :
+    SameView obs Eq x y ↔ Setoid.ker obs x y := Iff.rfl
+
+/-- A decision respects the view exactly when it is constant on each fiber. -/
+theorem respects_iff_factorsThrough (obs : W → V) (d : W → D) :
+    Respects (SameView obs Eq) d ↔ Function.FactorsThrough d obs := Iff.rfl
+
+/-- Mathlib's extension theorem supplies a total rule, including on unseen views. -/
+theorem respects_iff_exists_rule (obs : W → V) (d : W → D) [Nonempty D] :
+    Respects (SameView obs Eq) d ↔ ∃ rule : V → D, d = rule ∘ obs :=
+  (respects_iff_factorsThrough obs d).trans (Function.factorsThrough_iff d)
 
 variable (T : TransitionSystem S A O)
 

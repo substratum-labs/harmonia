@@ -4,11 +4,38 @@
 
 The following modules extend the transition system used by the default library. They can be imported independently of the umbrella import.
 
-* [Composition](Harmonia/Composition/IOA.lean) synchronizes shared actions of compatible automata. Reconstruction in `product_schedule_iff` needs a single covered word whose projections each component can execute. Hiding removes selected outputs from the visible trace.
+* [Harmonia.CS.IOA](Harmonia/CS/IOA.lean) synchronizes shared actions of compatible automata. Reconstruction in `product_schedule_iff` needs a single covered word whose projections each component can execute. Hiding removes selected outputs from the visible trace.
+* [Harmonia.CS](Harmonia/CS.lean) also exports [roles](Harmonia/CS/Interface.lean), [view-based decisions](Harmonia/CS/Respects.lean) and [occurrences](Harmonia/CS/Occurrence.lean). These modules keep the `Harmonia.Composition` namespace and need no network model. The original composition imports also expose [send occurrences and allocation](Harmonia/Composition/Network.lean).
 * [Models](Harmonia/Models.lean) keeps joint round schedules, request handling and buffered delivery explicit. A [claim](Harmonia/Models/Problem.lean) fixes a candidate, an assumption and a goal. It ranges over allowed instances and valid finite histories satisfying the assumption. Nonvacuity and successful service have separate definitions.
 * [Replay](Harmonia/Verification/Replay.lean) validates the initial state and every labeled step before checking state and edge predicates. Import `Harmonia.Verification.Replay` for the generic checker without the example protocols. A clear route covers that execution alone. [Finite certificates](Harmonia/Verification/Safety.lean) require coverage of the initial states and labeled successors, plus closure of the proposed state set. [Examples](Harmonia/Verification/Evidence.lean) connect witnesses to scoped claims.
 
 The [external adapter](adapters/veil/README.md) supplies data for a projected witness. A bounded report alone leaves the corresponding Lean proof obligation open.
+
+### Finite decisions
+
+The [theory imports](Harmonia/Distributed/Theory.lean) are independent of algorithms and verification checkers. Import `Harmonia.Distributed.Theory.Tasks` for [`Harmonia.Distributed.Core.DecisionTask`](Harmonia/Distributed/Core/DecisionTask.lean). Agreement compares all actual answers, including answers from participants exempt from completion. `Accepts` also requires that every answer come from a participant's input, that every respondent participate and that a nonempty required set answer by the deadline. `Accepts.common_input` identifies a participant whose input agrees with all answers. That participant may abstain.
+
+[`Harmonia.Distributed.Models.Decision`](Harmonia/Distributed/Models/Decision.lean) supplies `Harmonia.Models.decisionByStep`. It measures elapsed steps by the length of the initialized history and uses the supplied answer observation. Import `Harmonia.Distributed.Theory.Solvability` for [`Harmonia.CS.FiniteProblem`](Harmonia/CS/Solvability.lean). A candidate must be compatible for every allowed input and environment. `Solves` requires safety on every admitted history and a successful admitted history for each useful allowed pair. `InScope` separately requires at least one allowed pair in the useful scope. `Realizable` quantifies over candidates in that model, and `Impossible` rules them all out. These finite witnesses imply no termination guarantee on arbitrary runs.
+
+For example, [FloodSet](Harmonia/Models/Cases/FloodSet/Solvability.lean) fixes a three-node system and checks one-round disagreement and two-round bounded completion. In the [storage example](Harmonia/Models/Cases/Lease/Solvability.lean), a worker that only sees its cached grant cannot provide the required normal service and exclude stale writes under the cached policy. The strict policy can satisfy both obligations.
+
+### Service contracts and coordination
+
+[`Harmonia.Distributed.Mechanisms.Service`](Harmonia/Distributed/Mechanisms/Service.lean) defines `Implements T observe contract` by inclusion of initialized finite visible traces in a predicate on words. For `Implements.substitute`, prove the client property for each client run assuming its projected word meets the contract. Then show that every actual client run projects to a trace of the chosen provider. The client may retain private state. This rule supplies no progress or fairness premise.
+
+* [`FIFO.Service`](Harmonia/Distributed/FIFO/Service.lean) owns `Event`, `QueueStep`, `ideal` and `contract`. Its only project dependencies are transition systems, executions and projection. [`Mechanisms.FIFO`](Harmonia/Distributed/Mechanisms/FIFO.lean) derives the delivered-prefix property from the ideal queue balance without importing a provider.
+* [`Algorithms.FIFO`](Harmonia/Distributed/Algorithms/FIFO.lean) uses the existing weak simulations. The retrying sender and recovering receiver expose packet events. The serial queue exposes item events. `payload_delivery_prefix` applies substitution and erases packet sequence numbers. Repeated payloads are allowed, and an accepted packet may remain undelivered.
+* [`Mechanisms.Commit`](Harmonia/Distributed/Mechanisms/Commit.lean) and [`Mechanisms.Tags`](Harmonia/Distributed/Mechanisms/Tags.lean) use abstract ballot and quorum rules. [`Mechanisms.Fencing`](Harmonia/Distributed/Mechanisms/Fencing.lean) uses distributed crash and recovery steps. The legacy `Harmonia.Distributed.Coordination` import reexports all three sets of rules.
+
+### Protocol safety
+
+Each `Harmonia.Distributed.Algorithms` import below exposes one protocol implementation and a theorem in its existing `Harmonia.VerifiedProtocols` namespace. The theorems apply `DecisionTask.Agreement` to optional durable records at any reachable state. Missing records are allowed. They establish neither input-origin validity for a consensus task nor bounded completion.
+
+| Import suffix | Theorem | Scope and additional guarantee |
+| --- | --- | --- |
+| [`QuorumLease`](Harmonia/Distributed/Algorithms/QuorumLease.lean) | `QuorumLease.epoch_safety` | For a fixed epoch, commits agree on leader and value, and at most one member currently holds a quorum lease. |
+| [`TwoPhaseCommit`](Harmonia/Distributed/Algorithms/TwoPhaseCommit.lean) | `TwoPhaseCommit.transaction_safety` | For a fixed coordinator and transaction, recorded outcomes agree. A commit requires every member's durable yes vote. |
+| [`BFTQuorumCommit`](Harmonia/Distributed/Algorithms/BFTQuorumCommit.lean) | `BFTQuorumCommit.view_safety` | For one view under `FaultyBounded`, commits agree on proposer and value. Each commit has a durable certificate. |
 
 ## Default import
 
@@ -30,7 +57,7 @@ Harmonia is structured as a layered formal verification stack in Lean 4. Each la
 │  Layer 3: Classical Meta-Theorems  │ │ Layer 2: Distributed Model │
 │        (Harmonia.Theorems)         │ │   (Harmonia.Distributed)   │
 │  • Quorum (CFT / BFT intersection) │ │  • Durable / volatile RAM  │
-│  • CAP & FLP Impossibility         │ │  • Unordered network pool  │
+│  • CAP and finite FLP result       │ │  • Unordered network pool  │
 │  • Causal / Lamport / Vector Clock │ │  • Crash, recovery, drop   │
 └──────────────────┬─────────────────┘ └──────────┬─────────────────┘
                    └──────────────┬───────────────┘
@@ -48,8 +75,8 @@ Harmonia is structured as a layered formal verification stack in Lean 4. Each la
 
 1. **Zero-Dependency Core (`Init`-only)**
    Harmonia relies solely on Lean 4's standard library (`Init`). Avoiding heavyweight dependencies like Mathlib or external SMT solvers keeps clean compilation times **in seconds** and prevents fragile version lock-in for downstream users.
-2. **Constructive & Choice-Free Proofs**
-   All theorems in the distributed model, classical theorem suite, and verified protocols avoid `Classical.choice` and `sorryAx`. Automated axiom audits verify that public theorems depend at most on Lean's standard propositional and quotient axioms (`[propext, Quot.sound]`).
+2. **Audited proof dependencies**
+   The classical theorem, verified protocol and opt-in model audits allow `propext` and `Quot.sound`. The distributed execution layer has seven existing public theorem exceptions for `Classical.choice`. The compatibility check rejects new dependencies on choice and all proof holes.
 3. **Mechanism vs. Application Separation**
    Harmonia provides reusable transition-system mechanics and distributed network semantics. Application-specific schemas, runtime code generators, and I/O wrappers belong in downstream repositories (such as [Kadmos](https://github.com/substratum-labs/kadmos)).
 
@@ -77,12 +104,14 @@ Exported under `Harmonia.Distributed`, this layer embeds an asynchronous message
 
 Self-contained, mechanized proofs of foundational distributed systems results using finite duplicate-free lists (`List.Nodup`):
 - **Quorum Intersection (`Quorum.lean`)**: Proves that any two CFT majorities ($N \ge 2f+1$, $N \le |Q| + f$) intersect in at least one node (`cft_intersection_at_least`), and any two BFT quorums ($N \ge 3f+1$, $N \le |Q| + f$, i.e., $|Q| \ge N - f$) intersect in at least $f+1$ nodes (`bft_intersection_at_least`) containing at least one honest node when at most $f$ nodes are faulty (`bft_honest_exists_at_least`).
-- **Impossibility Results (`CAP.lean`, `FLP.lean`)**:
-  - **Gilbert–Lynch CAP (`cap_impossibility`)**: Proves that no partitioned read/write register can simultaneously guarantee linearizability and unconditional availability, accompanied by constructive AP and CP witnesses.
-  - **Fischer–Lynch–Paterson (`flp_impossibility`)**: Choice-free mechanization of the 1985 FLP theorem (Lemma 1 diamond commutativity, Lemma 2 initial bivalence, Lemma 3 bivalence preservation), refuting deterministic bounded-step consensus under a single unannounced crash.
+- **Impossibility results**
+  - [**Gilbert–Lynch CAP**](Harmonia/Theorems/CAP.lean). With two distinct register values, `cap_impossibility` rules out linearizability together with availability under the modeled partition. The proof replays a completed read with and without a preceding write on the other side.
+  - [**Finite FLP result**](Harmonia/Theorems/FLPBounds.lean). Under the binary validity, locality, finite one-crash deciding, agreement and persistence hypotheses, `flp_impossibility` gives an input with no uniform finite event bound for decision. The proof supplies arbitrarily long finite bivalent schedules. Constructing a fair infinite nondeciding execution lies outside this result.
 - **Logical Time (`Causal.lean`, `Lamport.lean`, `VectorClock.lean`)**: Formalizes Lamport's happened-before relation ($\prec$), scalar clock monotonicity ($a \prec b \implies C(a) < C(b)$), and the Mattern/Fidge canonical Vector Clock isomorphism ($a \prec b \iff V(a) < V(b)$).
 
 ### Layer 4: Verified Protocols (`Harmonia/VerifiedProtocols/`)
+
+Import `Harmonia.VerifiedProtocols.Implementation.QuorumLease`, `Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit` or `Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit` for a single protocol over `Harmonia.Distributed.Properties`. The original per-protocol imports also reexport all of `Harmonia.Distributed`.
 
 Combines Layers 1, 2, and 3 into end-to-end verified protocol implementations across three canonical distributed coordination regimes:
 - **Fenced Quorum Lease (`QuorumLease.lean`)**: Models a multi-node cluster electing epoch leaders and committing values with epoch fencing over `Harmonia.Distributed`:
@@ -119,7 +148,7 @@ scripts/                   # Automated CI audit runners and external-consumer ch
 
 Every theorem in `Harmonia/` is checked in CI by `HarmoniaTests/AuditPolicy.lean` and the Python audit runners in `scripts/`. These checks traverse the full Lean declaration DAG to ensure:
 1. No `sorryAx`, custom axioms, or `unsafe` declarations appear anywhere in the transitive dependency closure.
-2. Distributed, theorem, and protocol layers remain strictly choice-free (`[propext, Quot.sound]`).
+2. The [compatibility baseline](scripts/compatibility.json) restricts choice dependencies by exact name and signature. The seven public exceptions in `Harmonia.Distributed` are `allocate_bounds`, `allocate_fresh`, `PoolWF.publish`, `wf_preserved`, `reachable_wf`, `Step.deliver_tid_absent` and `Step.no_replay_reachable`. The eighth recorded dependency is a generated proof for `allocate_bounds`.
 3. Adversarial rejection fixtures (`*Rejection.lean`) are verified separately to confirm that the audit gates actively catch violations.
 
 ---

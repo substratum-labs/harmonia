@@ -4,7 +4,8 @@ sys.dont_write_bytecode = True
 import tempfile
 import unittest
 from pathlib import Path
-from check_distributed_audit import AuditInventoryError, check, parse_imports, parse_manifest
+from check_distributed_audit import (AuditInventoryError, PLATFORM_DISTRIBUTED, check,
+                                     parse_imports, parse_manifest)
 
 MODULES = [
     'Harmonia.Distributed', 'Harmonia.Distributed.Membership',
@@ -46,6 +47,28 @@ class InventoryTests(unittest.TestCase):
     def test_multiline_manifest_comments(self):
         src = self.manifest(MODULES).replace('`Harmonia.Distributed,', '`Harmonia.Distributed, -- trailing\n/- nested /- comment -/ -/\n')
         self.assertEqual(parse_manifest(src), set(MODULES))
+
+    def test_platform_requires_audit_coverage(self):
+        extra = 'Harmonia.Distributed.Core.Extra'
+        self.write(extra, 'namespace Other\ntheorem clean : True := trivial\nend Other\n')
+        self.write('HarmoniaTests.PlatformAudit', '')
+        with self.assertRaisesRegex(AuditInventoryError, 'unimported platform'):
+            check(self.root)
+        self.write('HarmoniaTests.PlatformAudit', 'import ' + extra + '\n')
+        with self.assertRaisesRegex(AuditInventoryError, 'distributedPlatformRoots manifest'):
+            check(self.root)
+
+    def test_platform_keeps_token_and_legacy_guards(self):
+        extra = 'Harmonia.Distributed.Core.Extra'
+        roots = self.manifest(PLATFORM_DISTRIBUTED).replace('distributedSourceModules', 'distributedPlatformRoots')
+        self.write('HarmoniaTests.PlatformAudit', 'import ' + extra + '\n' + roots)
+        self.write(extra, 'namespace Other\naxiom unused : Nat\nend Other\n')
+        with self.assertRaisesRegex(AuditInventoryError, 'forbidden certified'):
+            check(self.root)
+        self.write(extra, 'namespace Other\nend Other\n')
+        self.write('Harmonia.Distributed.Semantics', 'import ' + extra + '\n')
+        with self.assertRaisesRegex(AuditInventoryError, 'opt-in platform'):
+            check(self.root)
 
     def test_unknown_certified_file(self):
         self.write('HarmoniaTests.DistributedNewProbe', 'namespace Other\nend Other\n')
