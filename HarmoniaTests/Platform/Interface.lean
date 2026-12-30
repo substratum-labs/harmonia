@@ -2,8 +2,8 @@ import Harmonia.Composition.Interface
 
 namespace HarmoniaTests.Platform.Interface
 
-open Harmonia.Composition Harmonia.Distributed Harmonia.Distributed.Information
-open Harmonia.Foundation
+open Harmonia.Composition Harmonia.Distributed Harmonia.CS.Information
+open Harmonia.CS
 
 abbrev Message := Envelope Bool Unit Bool
 

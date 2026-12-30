@@ -2,7 +2,7 @@ import Harmonia.CS.Problem
 
 namespace HarmoniaTests.Platform.FiniteTask
 
-open Harmonia.CS Harmonia.Models Harmonia.Foundation
+open Harmonia.CS Harmonia.Models
 
 variable {I E D S A O V : Type} {M : Model I E D S A O} (c : Candidate M)
     (H : Predicate I E S A O) (obs : I → E → History S A O → V) (goal : I → E → V → Prop)

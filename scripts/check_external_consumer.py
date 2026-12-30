@@ -12,7 +12,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 THEOREMS = (
-    "Harmonia.Foundation.ForwardSimulation.transfer_invariant",
+    "Harmonia.CS.ForwardSimulation.transfer_invariant",
     "Harmonia.Distributed.provenance_history",
     "Harmonia.Quorum.cft_intersection",
     "Harmonia.Quorum.cft_intersection_at_least",

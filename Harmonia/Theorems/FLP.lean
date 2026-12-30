@@ -1,4 +1,4 @@
-import Harmonia.Core.Execution
+import Harmonia.CS.Execution.Finite
 
 /-! A deterministic, asynchronous message-passing model. Buffer multiplicities
 are integer-valued for a simple commutative representation; enabled delivery

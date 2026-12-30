@@ -1,6 +1,6 @@
 import Harmonia
 
-open Harmonia.Foundation
+open Harmonia.CS
 open Harmonia.Quorum (cft_intersection inter)
 
 namespace FencedLeaseExample

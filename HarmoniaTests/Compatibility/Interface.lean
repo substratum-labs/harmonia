@@ -1,6 +1,6 @@
 import Harmonia.Composition.Interface
 
-open Harmonia.Composition Harmonia.Distributed Harmonia.Distributed.Information
+open Harmonia.Composition Harmonia.Distributed Harmonia.CS.Information
 
 universe u v w
 

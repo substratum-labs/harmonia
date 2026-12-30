@@ -3,7 +3,7 @@ import Harmonia.Distributed.FIFO
 /-! Progress after recovery. Fairness concerns actions on concrete states,
 including the hidden network transitions. -/
 namespace Harmonia.Distributed.FIFO.Progress
-open Harmonia.Foundation
+open Harmonia.CS
 variable {α : Type}
 
 /-- A full execution, retaining every hidden step. -/

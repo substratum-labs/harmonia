@@ -1,1 +1,1 @@
-import Harmonia.Core.WeakSimulation
+import Harmonia.CS.Simulation.Weak

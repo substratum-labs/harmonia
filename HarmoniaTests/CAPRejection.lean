@@ -1,7 +1,7 @@
 import Harmonia.Theorems.CAP
 import HarmoniaTests.AuditPolicy
 
-open Harmonia.CAP Harmonia.Foundation
+open Harmonia.CAP Harmonia.CS
 
 -- A connected system shares one register across both sides of the cut.
 private def connected : TransitionSystem Nat (Side × Op Nat) (Resp Nat) where

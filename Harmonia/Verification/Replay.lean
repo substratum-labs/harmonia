@@ -7,7 +7,7 @@ from the two path predicates. `replayCounterexample` checks scope separately.
 
 namespace Harmonia.Verification
 
-open Foundation Models
+open CS Models
 
 variable {S A O : Type}
 

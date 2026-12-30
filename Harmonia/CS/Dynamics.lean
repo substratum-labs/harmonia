@@ -1,1 +1,1 @@
-import Harmonia.Core.TransitionSystem
+import Harmonia.CS.Dynamics.TransitionSystem

@@ -127,11 +127,11 @@ theorem asymmetric :
 /-- Node two retains its list on stopping. Actual answers agree on equal
 lists, but the list alone cannot predict abstention. -/
 theorem stopped_observer :
-    Distributed.Information.Agrees
-      (Distributed.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
+    CS.Information.Agrees
+      (CS.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
       (fun s v => decision (singleton 0) s 2 = some v) ∧
     ¬ Composition.Respects
-      (Distributed.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
+      (CS.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
       (fun s => decision (singleton 0) s 2) := by
   constructor
   · intro s t a b same ha hb

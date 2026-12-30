@@ -1,6 +1,8 @@
 """Verify coverage of opt-in sources and isolate the default import graph."""
 from pathlib import Path
 import re
+
+from cs_migration import FOUNDATIONS, check_default
 from check_distributed_audit import (import_closure, module_name, module_path, parse_imports,
                                      platform_distributed, scrub)
 
@@ -13,15 +15,15 @@ def modules(root, name):
 
 def check_boundaries(sources, dependencies):
     """Apply the same transitive limits to source imports and to Lean's imported graph."""
-    static = {"Core.Information", "CS.Information", "CS.Control", "CS.Respects",
+    static = {"CS.Information.Basic", "CS.Information", "CS.Control", "CS.Respects",
               "CS.Observation", "CS.Occurrence"}
-    rounds = {"Core.TransitionSystem", "CS.Occurrence", "Distributed.Core.Participation"}
-    contract = {"Core.TransitionSystem", "Core.Information", "CS.Interface", "CS.Respects"}
-    problem = {"Core.TransitionSystem", "Core.Execution", "Core.Information", "CS.Execution.History",
+    rounds = {"CS.Dynamics.TransitionSystem", "CS.Occurrence", "Distributed.Core.Participation"}
+    contract = {"CS.Dynamics.TransitionSystem", "CS.Information.Basic", "CS.Interface", "CS.Respects"}
+    problem = {"CS.Dynamics.TransitionSystem", "CS.Execution.Finite", "CS.Information.Basic", "CS.Execution.History",
                "CS.Information", "CS.Observation", "CS.Problem"}
-    execution = {"Core.TransitionSystem", "Core.Execution"}
-    projection = execution | {"Core.Projection"}
-    semantics = execution | {"Core.Invariant", "Distributed.Membership", "Distributed.Protocol",
+    execution = {"CS.Dynamics.TransitionSystem", "CS.Execution.Finite"}
+    projection = execution | {"CS.Behavior.Projection"}
+    semantics = execution | {"CS.Dynamics.Invariant", "Distributed.Membership", "Distributed.Protocol",
                              "Distributed.Network", "Distributed.Semantics"}
     ballots = {"Theorems.Quorum", "Distributed.Ballots"}
     queue = projection | {"Distributed.FIFO.Service", "Distributed.Mechanisms.Service"}
@@ -48,13 +50,13 @@ def check_boundaries(sources, dependencies):
         "Distributed.FIFO.Service": projection,
         "Distributed.Mechanisms.Service": projection,
         "Distributed.Mechanisms.FIFO": queue,
-        "Distributed.Algorithms.FIFO": queue | {"Core.WeakSimulation", "Core.Refinement",
-            "Core.Invariant", "Distributed.FIFO", "Distributed.Mechanisms.FIFO"},
+        "Distributed.Algorithms.FIFO": queue | {"CS.Simulation.Weak", "CS.Simulation.Forward",
+            "CS.Dynamics.Invariant", "Distributed.FIFO", "Distributed.Mechanisms.FIFO"},
         "Distributed.Models.Decision": problem | {"Distributed.Core.DecisionTask"},
         "Distributed.Models.Rounds": rounds,
         "Distributed.Models.RequestResponse": contract,
         "Distributed.Models.Storage": set(),
-        "Distributed.Semantics.Rounds": rounds | {"Distributed.Models.Rounds", "Core.Information",
+        "Distributed.Semantics.Rounds": rounds | {"Distributed.Models.Rounds", "CS.Information.Basic",
             "CS.Information", "CS.Observation", "Distributed.Core.Joint"},
         "Distributed.Algorithms.FloodSet": rounds | {"Distributed.Models.Rounds"},
         "Distributed.Algorithms.Lease": contract | {"Distributed.Models.RequestResponse",
@@ -62,7 +64,7 @@ def check_boundaries(sources, dependencies):
     }
     for protocol in ("QuorumLease", "TwoPhaseCommit", "BFTQuorumCommit"):
         limits["Distributed.Algorithms." + protocol] = semantics | {
-            "Core.Refinement", "Theorems.Quorum", "Distributed.Properties",
+            "CS.Simulation.Forward", "Theorems.Quorum", "Distributed.Properties",
             "Distributed.Core.DecisionTask", "Distributed.Theory.Tasks",
             "VerifiedProtocols.Implementation." + protocol,
         }
@@ -95,25 +97,38 @@ def check_boundaries(sources, dependencies):
                 raise ValueError(f"forbidden import {source} -> {dep}")
 
 
+# These have additional dependencies. Importing them via the old umbrellas
+# would expand the historical declaration surface of existing clients.
+STANDALONE = {
+    "Harmonia.Models": ("Harmonia.Distributed.Theory.CausalCuts",
+                        "Harmonia.Distributed.Theory.Reordering"),
+    "Harmonia.Verification": ("Harmonia.Verification.Transport",),
+}
+
+
 def check(root):
     entries = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
     production = set()
     production_closure = set()
+    covered = {}
     for entry in entries:
         sources = modules(root, entry)
         closure = import_closure(root, entry)
+        for independent in STANDALONE.get(entry, ()):
+            closure = closure | import_closure(root, independent)
+        covered[entry] = closure
         if not sources or not sources <= closure:
             raise ValueError(f"incomplete entry point {entry}")
         production_closure.update(closure)
         production.update(sources | {entry})
     distributed = {m for m in modules(root, "Harmonia.Distributed") if platform_distributed(m)}
-    if not distributed <= import_closure(root, "Harmonia.Models"):
+    if not distributed <= covered["Harmonia.Models"]:
         raise ValueError("incomplete distributed model imports")
     production.update(distributed)
     tests = modules(root, "HarmoniaTests.Platform")
     if not tests or not (production | tests) <= import_closure(root, "HarmoniaTests.PlatformAudit"):
         raise ValueError("uncovered module or test")
-    if production & import_closure(root, "Harmonia"):
+    if (production - FOUNDATIONS) & import_closure(root, "Harmonia"):
         raise ValueError("optional module reached through default import")
     for name in production | tests:
         source = scrub(module_path(root, name).read_text())
@@ -127,6 +142,7 @@ def check(root):
     replay = import_closure(root, "Harmonia.Verification.Replay")
     if "Harmonia.Models.Cases" in replay:
         raise ValueError("generic replay imports concrete cases")
+    check_default(lambda name: import_closure(root, name))
     check_boundaries(production, lambda name: import_closure(root, name))
     print(f"Model inventory passed for {len(production)} modules and {len(tests)} tests")
 

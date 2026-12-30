@@ -5,7 +5,7 @@ interest when only admissible worlds should be compared. -/
 
 namespace Harmonia.CS.Observation
 
-open Distributed.Information
+open CS.Information
 
 universe u v w
 

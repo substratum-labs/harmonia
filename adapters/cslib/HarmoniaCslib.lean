@@ -1,15 +1,26 @@
-import Harmonia.Core.Invariant
+import Harmonia.CS.Dynamics.Invariant
 import Cslib.Foundations.Semantics.LTS.Basic
 import Cslib.Foundations.Semantics.LTS.OmegaExecution
 
 namespace Harmonia.Cslib
-open Harmonia.Foundation
+open Harmonia.CS
 open _root_.Cslib (ωSequence)
 
 variable (T : TransitionSystem S A O)
 
 /-- Retain both components of each label. Initialization remains external. -/
 def asLTS : _root_.Cslib.LTS S (A × O) := ⟨fun s l t => T.step s l.1 l.2 t⟩
+
+/-- An LTS and its external initialization predicate retain the bare system.
+An LTS label records the response, without assigning control of it. -/
+def ofLTS (start : S → Prop) (L : _root_.Cslib.LTS S (A × O)) : TransitionSystem S A O :=
+  ⟨start, fun s a o t => L.Tr s (a, o) t⟩
+
+theorem ofLTS_asLTS : ofLTS T.init (asLTS T) = T := rfl
+
+theorem asLTS_ofLTS (start : S → Prop) (L : _root_.Cslib.LTS S (A × O)) :
+    (ofLTS start L).init = start ∧ asLTS (ofLTS start L) = L :=
+  ⟨rfl, rfl⟩
 
 /-- The endpoints and the entire ordered label list agree in both semantics. -/
 theorem execution_iff_mTr (s : S) (xs : List (A × O)) (t : S) :

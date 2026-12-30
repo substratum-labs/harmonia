@@ -3,7 +3,7 @@ import Harmonia.CS.Specification
 
 namespace Harmonia.Verification
 
-open Foundation Models
+open CS Models
 
 variable {S A O : Type}
 

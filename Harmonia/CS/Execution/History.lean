@@ -1,8 +1,8 @@
-import Harmonia.Core.Execution
+import Harmonia.CS.Execution.Finite
 
 namespace Harmonia.Models
 
-open Foundation
+open CS
 
 variable {S A O : Type}
 
@@ -55,7 +55,7 @@ end History
 
 end Harmonia.Models
 
-namespace Harmonia.Foundation
+namespace Harmonia.CS
 
 open Models
 
@@ -85,4 +85,4 @@ theorem initialized_iff_history : T.init s ∧ Execution T s xs t ↔
   · rintro ⟨h, valid, rfl, rfl, rfl⟩
     exact ⟨valid.1, History.execution valid.2⟩
 
-end Harmonia.Foundation
+end Harmonia.CS

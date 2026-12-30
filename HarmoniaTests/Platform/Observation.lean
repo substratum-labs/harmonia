@@ -2,7 +2,7 @@ import Harmonia.CS.Observation
 
 namespace HarmoniaTests.Platform.Observation
 
-open Harmonia.CS.Observation Harmonia.Distributed.Information
+open Harmonia.CS.Observation Harmonia.CS.Information
 
 universe u v w
 

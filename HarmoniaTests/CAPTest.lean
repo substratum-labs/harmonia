@@ -1,6 +1,6 @@
 import Harmonia.Theorems.CAP
 
-open Harmonia.CAP Harmonia.Foundation
+open Harmonia.CAP Harmonia.CS
 
 private def cut : Partition Bool where
   g1 := [false]

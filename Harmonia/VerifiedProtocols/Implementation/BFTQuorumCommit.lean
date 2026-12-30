@@ -1,4 +1,4 @@
-import Harmonia.Core.Refinement
+import Harmonia.CS.Simulation.Forward
 import Harmonia.Distributed.Properties
 import Harmonia.Theorems.Quorum
 
@@ -466,8 +466,8 @@ theorem bftCommitInv_preserved (c : Config N) (f : Nat) (faulty : List (Member c
     · intro x hx; exact ⟨x, hx, rfl⟩
 
 theorem reachable_bftCommitInv (c : Config N) (f : Nat) (faulty : List (Member c)) (fp : FaultProfile)
-    {s : BFTState c Val} (hr : Foundation.Reachable (sys c f faulty fp) s) : BFTCommitInv c f faulty s := by
-  apply Foundation.invariant (bftCommitInv_initial c f faulty fp) ?_ s hr
+    {s : BFTState c Val} (hr : CS.Reachable (sys c f faulty fp) s) : BFTCommitInv c f faulty s := by
+  apply CS.invariant (bftCommitInv_initial c f faulty fp) ?_ s hr
   intro s a o t hi hs
   exact bftCommitInv_preserved c f faulty fp hi hs.1
 
@@ -495,7 +495,7 @@ theorem bft_qc_unique (hf : FaultyBounded c f faulty)
 theorem bft_commit_safety (c : Config N) (f : Nat) (faulty : List (Member c))
     (hf : FaultyBounded c f faulty) (fp : FaultProfile)
     {s : BFTState c Val} {e : Nat} {n₁ n₂ leader₁ leader₂ : Member c} {val₁ val₂ : Val}
-    (hr : Foundation.Reachable (sys c f faulty fp) s)
+    (hr : CS.Reachable (sys c f faulty fp) s)
     (h₁ : (s.nodes n₁).durable.committed e = some (leader₁,val₁))
     (h₂ : (s.nodes n₂).durable.committed e = some (leader₂,val₂)) :
     leader₁ = leader₂ ∧ val₁ = val₂ := by
@@ -520,7 +520,7 @@ inductive SeqBFTStep (c : Config N) (Val : Type) :
         (fun e' => if e' = e then some (leader,val) else b e')
 
 def sequentialBFTSpec (c : Config N) (Val : Type) :
-    Foundation.TransitionSystem (SeqBFTState c Val) (SeqBFTObs c Val) (SeqBFTObs c Val) where
+    CS.TransitionSystem (SeqBFTState c Val) (SeqBFTObs c Val) (SeqBFTObs c Val) where
   init b := b = fun _ => none
   step b a o b' := SeqBFTStep c Val b a b' ∧ o = a
 
@@ -595,7 +595,7 @@ theorem sim_commit_update (h : BFTSimRel c f faulty s b) (actor : Member c) (E :
     · simpa [setNode, he, hm] using h.2 e m val
 
 theorem bft_commit_refines_spec (c : Config N) (f : Nat) (faulty : List (Member c)) (hf : FaultyBounded c f faulty) (fp : FaultProfile) :
-    Foundation.ForwardSimulation
+    CS.ForwardSimulation
       (Distributed.system c (bftCommitProtocol (Val := Val) c f faulty) fp)
       (sequentialBFTSpec c Val) (BFTSimRel c f faulty) obsMap := by
   constructor
@@ -662,7 +662,7 @@ theorem bft_commit_refines_spec (c : Config N) (f : Nat) (faulty : List (Member 
 
 /-- Agreement transferred from the sequential write-once state through refinement. -/
 theorem bft_safety_via_refinement (c : Config N) (f : Nat) (faulty : List (Member c)) (hf : FaultyBounded c f faulty) (fp : FaultProfile)
-    {s : BFTState c Val} (hr : Foundation.Reachable (sys c f faulty fp) s) :
+    {s : BFTState c Val} (hr : CS.Reachable (sys c f faulty fp) s) :
     ∀ e (n₁ n₂ leader₁ leader₂ : Member c) (val₁ val₂ : Val),
       (s.nodes n₁).durable.committed e = some (leader₁,val₁) →
       (s.nodes n₂).durable.committed e = some (leader₂,val₂) →

@@ -1,7 +1,7 @@
 import Harmonia
 import Harmonia.Examples.Foundation
-namespace Harmonia.Foundation.Tests.Refinement
-open Harmonia.Foundation Harmonia.Foundation.Examples
+namespace Harmonia.CS.Tests.Refinement
+open Harmonia.CS Harmonia.CS.Examples
 
 theorem witnessed : ∃ c, concrete.init c := concrete_initial
 
@@ -135,4 +135,4 @@ theorem incoherent : ¬ WeakForwardSimulation concrete counter (fun c b => c.1 =
   cases he
 
 end Finite
-end Harmonia.Foundation.Tests.Refinement
+end Harmonia.CS.Tests.Refinement

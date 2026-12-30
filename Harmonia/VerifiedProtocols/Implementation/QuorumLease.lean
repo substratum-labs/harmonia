@@ -1,4 +1,4 @@
-import Harmonia.Core.Refinement
+import Harmonia.CS.Simulation.Forward
 import Harmonia.Distributed.Properties
 import Harmonia.Theorems.Quorum
 
@@ -437,8 +437,8 @@ theorem leaseInv_preserved (c : Config N) (f : Nat) (fp : FaultProfile)
     · intro x hx; exact ⟨x, hx, rfl⟩
 
 theorem reachable_leaseInv (c : Config N) (f : Nat) (fp : FaultProfile)
-    {s : LeaseState c Val} (hr : Foundation.Reachable (sys c f fp) s) : LeaseInv c f s := by
-  apply Foundation.invariant (leaseInv_initial c f fp) ?_ s hr
+    {s : LeaseState c Val} (hr : CS.Reachable (sys c f fp) s) : LeaseInv c f s := by
+  apply CS.invariant (leaseInv_initial c f fp) ?_ s hr
   intro s a o t hi hs
   exact leaseInv_preserved c f fp hi hs.1
 
@@ -463,7 +463,7 @@ theorem lease_mutual_exclusion_of_inv (h : LeaseInv c f s)
 
 theorem quorum_lease_mutual_exclusion (c : Config N) (f : Nat) (fp : FaultProfile)
     {s : LeaseState c Val} {e : Nat} {m₁ m₂ : Member c}
-    (hr : Foundation.Reachable (sys c f fp) s)
+    (hr : CS.Reachable (sys c f fp) s)
     (h₁ : HasQuorumLease c f s e m₁) (h₂ : HasQuorumLease c f s e m₂) : m₁ = m₂ := by
   exact lease_mutual_exclusion_of_inv (reachable_leaseInv c f fp hr) h₁ h₂
 
@@ -486,14 +486,14 @@ theorem fenced_commit_safety_of_inv (h : LeaseInv c f s)
 
 theorem fenced_commit_leader_unique (c : Config N) (f : Nat) (fp : FaultProfile)
     {s : LeaseState c Val} {e : Nat} {n₁ n₂ leader₁ leader₂ : Member c}
-    {val₁ val₂ : Val} (hr : Foundation.Reachable (sys c f fp) s)
+    {val₁ val₂ : Val} (hr : CS.Reachable (sys c f fp) s)
     (h₁ : (s.nodes n₁).durable.committed e = some (leader₁, val₁))
     (h₂ : (s.nodes n₂).durable.committed e = some (leader₂, val₂)) : leader₁ = leader₂ :=
   (fenced_commit_safety_of_inv (reachable_leaseInv c f fp hr) h₁ h₂).1
 
 theorem fenced_commit_safety (c : Config N) (f : Nat) (fp : FaultProfile)
     {s : LeaseState c Val} {e : Nat} {n₁ n₂ leader₁ leader₂ : Member c}
-    {val₁ val₂ : Val} (hr : Foundation.Reachable (sys c f fp) s)
+    {val₁ val₂ : Val} (hr : CS.Reachable (sys c f fp) s)
     (h₁ : (s.nodes n₁).durable.committed e = some (leader₁, val₁))
     (h₂ : (s.nodes n₂).durable.committed e = some (leader₂, val₂)) :
     leader₁ = leader₂ ∧ val₁ = val₂ :=
@@ -517,7 +517,7 @@ inductive SeqLeaseStep (c : Config N) (Val : Type) :
         (fun e' => if e' = e then some (leader,val) else b e')
 
 def sequentialLeaseSpec (c : Config N) (Val : Type) :
-    Foundation.TransitionSystem (SeqLeaseState c Val) (SeqObs c Val) (SeqObs c Val) where
+    CS.TransitionSystem (SeqLeaseState c Val) (SeqObs c Val) (SeqObs c Val) where
   init b := b = fun _ => none
   step b a o b' := SeqLeaseStep c Val b a b' ∧ o = a
 
@@ -588,7 +588,7 @@ theorem sim_commit_update (h : LeaseSimRel c f s b) (actor : Member c) (E : Nat)
     · simpa [setNode, he, hm] using h.2 e m val
 
 theorem quorum_lease_refines_spec (c : Config N) (f : Nat) (fp : FaultProfile) :
-    Foundation.ForwardSimulation
+    CS.ForwardSimulation
       (Distributed.system c (quorumLeaseProtocol (Val := Val) c f) fp)
       (sequentialLeaseSpec c Val) (LeaseSimRel c f) obsMap := by
   constructor
@@ -652,7 +652,7 @@ theorem quorum_lease_refines_spec (c : Config N) (f : Nat) (fp : FaultProfile) :
 
 /-- Agreement transferred from the sequential write-once state through refinement. -/
 theorem quorum_lease_safety_via_refinement (c : Config N) (f : Nat) (fp : FaultProfile)
-    {s : LeaseState c Val} (hr : Foundation.Reachable (sys c f fp) s) :
+    {s : LeaseState c Val} (hr : CS.Reachable (sys c f fp) s) :
     ∀ e (n₁ n₂ leader₁ leader₂ : Member c) (val₁ val₂ : Val),
       (s.nodes n₁).durable.committed e = some (leader₁,val₁) →
       (s.nodes n₂).durable.committed e = some (leader₂,val₂) →

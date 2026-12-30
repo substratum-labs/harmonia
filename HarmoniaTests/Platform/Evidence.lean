@@ -2,7 +2,7 @@ import Harmonia.Verification.Evidence
 
 namespace HarmoniaTests.Platform.Evidence
 
-open Harmonia.Foundation Harmonia.Models Harmonia.Verification
+open Harmonia.CS Harmonia.Models Harmonia.Verification
 open Lease
 
 -- Both grants have exactly the same reply and successor.

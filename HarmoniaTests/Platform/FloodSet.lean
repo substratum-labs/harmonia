@@ -16,7 +16,7 @@ example : (after true false 2).view = (start 2).view ∧
   ⟨rfl, rfl, rfl⟩
 
 example : ¬ Composition.Respects
-    (Distributed.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
+    (CS.Information.SameView (fun s : State 3 Nat => (s 2).view) Eq)
     (fun s => decision (singleton 0) s 2) :=
   stopped_observer.2
 

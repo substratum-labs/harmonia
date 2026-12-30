@@ -99,15 +99,15 @@ def crashRecoveryLabels : List (A × A) :=
    (.crash node2, .crash node2), (.recover node2, .recover node2),
    (commitLabel, commitLabel), (.deliver (commitMessage 2) [], .deliver (commitMessage 2) [])]
 
-theorem crashRecovery_trace : Foundation.Execution (system cluster3 protocol .crashRecovery)
+theorem crashRecovery_trace : CS.Execution (system cluster3 protocol .crashRecovery)
     start crashRecoveryLabels final :=
   .cons ⟨cast0_step _, rfl⟩ (.cons ⟨cast1_step _, rfl⟩
     (.cons ⟨grant0_step _, rfl⟩ (.cons ⟨grant1_step _, rfl⟩
       (.cons ⟨crash_step, rfl⟩ (.cons ⟨recover_step, rfl⟩
         (.cons ⟨commit_step _, rfl⟩ (.cons ⟨follower_step _, rfl⟩ .nil)))))))
 
-theorem crashRecovery_reachable : Foundation.Reachable (system cluster3 protocol .crashRecovery) final :=
-  Foundation.execution_reachable (initial _) crashRecovery_trace
+theorem crashRecovery_reachable : CS.Reachable (system cluster3 protocol .crashRecovery) final :=
+  CS.execution_reachable (initial _) crashRecovery_trace
 
 theorem crashRecovery_commits :
     (final.nodes node0).durable.committed 1 = some (node0, 42) ∧
@@ -151,15 +151,15 @@ def omissionLabels : List (A × A) :=
    (.crash node2, .crash node2), (.recover node2, .recover node2),
    (commitLabel, commitLabel), (.deliver (commitMessage 3) [], .deliver (commitMessage 3) [])]
 
-theorem omission_trace : Foundation.Execution (system cluster3 protocol .omission)
+theorem omission_trace : CS.Execution (system cluster3 protocol .omission)
     start omissionLabels omissionFinal :=
   .cons ⟨cast0_step _, rfl⟩ (.cons ⟨duplicate_step, rfl⟩ (.cons ⟨drop_step, rfl⟩
     (.cons ⟨omission_cast1, rfl⟩ (.cons ⟨omission_grant0, rfl⟩ (.cons ⟨omission_grant1, rfl⟩
       (.cons ⟨omission_crash, rfl⟩ (.cons ⟨omission_recover, rfl⟩
         (.cons ⟨omission_commit, rfl⟩ (.cons ⟨omission_follower, rfl⟩ .nil)))))))))
 
-theorem omission_reachable : Foundation.Reachable (system cluster3 protocol .omission) omissionFinal :=
-  Foundation.execution_reachable (initial _) omission_trace
+theorem omission_reachable : CS.Reachable (system cluster3 protocol .omission) omissionFinal :=
+  CS.execution_reachable (initial _) omission_trace
 
 theorem omission_commits :
     (omissionFinal.nodes node0).durable.committed 1 = some (node0, 42) ∧
@@ -281,7 +281,7 @@ def twoPC_commit_traceLabels : List (A × A) :=
    (.recover node2,.recover node2),
    (.process node0 (.local (.coordCommit 1 [node1,node2])) (decideOut true [node1,node2]),.process node0 (.local (.coordCommit 1 [node1,node2])) (decideOut true [node1,node2])),
    (.deliver (decideMsg node1 3 true) [],.deliver (decideMsg node1 3 true) [])]
-theorem twoPC_commit_trace : Foundation.Execution (system cluster3 protocol .crashRecovery) start twoPC_commit_traceLabels final :=
+theorem twoPC_commit_trace : CS.Execution (system cluster3 protocol .crashRecovery) start twoPC_commit_traceLabels final :=
   .cons ⟨vote0_step,rfl⟩ (.cons ⟨vote1_step,rfl⟩ (.cons ⟨vote2_step,rfl⟩ (.cons ⟨collect0_step,rfl⟩ (.cons ⟨collect1_step,rfl⟩ (.cons ⟨collect2_step,rfl⟩ (.cons ⟨crash_step,rfl⟩ (.cons ⟨recover_step,rfl⟩ (.cons ⟨commit_step,rfl⟩ (.cons ⟨follower_step,rfl⟩ (.nil))))))))))
 theorem twoPC_commit_outcomes : (final.nodes node0).durable.outcome 1 = some true ∧
     (final.nodes node1).durable.outcome 1 = some true := by decide
@@ -300,7 +300,7 @@ def twoPC_abort_traceLabels : List (A × A) :=
   [(.process node1 (.local (.castVoteNo 1)) (voteOut false),.process node1 (.local (.castVoteNo 1)) (voteOut false)),
    (.deliver (voteMsg node1 0 false) (decideOut false cluster3.members.attach),.deliver (voteMsg node1 0 false) (decideOut false cluster3.members.attach)),
    (.deliver (decideMsg node2 3 false) [],.deliver (decideMsg node2 3 false) [])]
-theorem twoPC_abort_trace : Foundation.Execution (system cluster3 protocol .reliable) start twoPC_abort_traceLabels abortFinal :=
+theorem twoPC_abort_trace : CS.Execution (system cluster3 protocol .reliable) start twoPC_abort_traceLabels abortFinal :=
   .cons ⟨no_step,rfl⟩ (.cons ⟨abort_step,rfl⟩ (.cons ⟨abort_follower_step,rfl⟩ (.nil)))
 theorem twoPC_abort_outcomes : (abortFinal.nodes node0).durable.outcome 1 = some false ∧
     (abortFinal.nodes node1).durable.outcome 1 = some false ∧
@@ -411,14 +411,14 @@ def bft_equivocation_labels : List (A × A) :=
    (.deliver (voteMsg bnode0 bnode0 10 2) [],.deliver (voteMsg bnode0 bnode0 10 2) []),
    (.process bnode0 (.local (.formQCAndCommit 1 10 [bnode1])) commitOut,.process bnode0 (.local (.formQCAndCommit 1 10 [bnode1])) commitOut),
    (.deliver commitMsg [],.deliver commitMsg [])]
-theorem bft_equivocation_trace : Foundation.Execution (system cluster4 protocol .omission) start bft_equivocation_labels final :=
+theorem bft_equivocation_trace : CS.Execution (system cluster4 protocol .omission) start bft_equivocation_labels final :=
   .cons ⟨bad0_step,rfl⟩ (.cons ⟨bad1_step,rfl⟩ (.cons ⟨vote0_step,rfl⟩ (.cons ⟨vote1_step,rfl⟩ (.cons ⟨collect3_step,rfl⟩ (.cons ⟨collect1_step,rfl⟩ (.cons ⟨collect0_step,rfl⟩ (.cons ⟨commit_step,rfl⟩ (.cons ⟨follower_step,rfl⟩ (.nil)))))))))
 theorem bft_equivocation_commits :
     (final.nodes bnode0).durable.committed 1 = some (bnode0,10) ∧
     (final.nodes bnode1).durable.committed 1 = some (bnode0,10) := by decide
 
-theorem bft_equivocation_reachable : Foundation.Reachable (system cluster4 protocol .omission) final :=
-  Foundation.execution_reachable initial bft_equivocation_trace
+theorem bft_equivocation_reachable : CS.Reachable (system cluster4 protocol .omission) final :=
+  CS.execution_reachable initial bft_equivocation_trace
 
 theorem bft_honest_cannot_equivocate (fp : FaultProfile) (s t : S) (outs) :
     ¬ Step cluster4 protocol fp s (.process bnode0 (.local (.byzantineEquivocate 1 bnode1 99)) outs) t := by

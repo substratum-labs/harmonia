@@ -16,16 +16,16 @@ theorem contaminated : True := sorryAx True false
 #audit_declaration AuditFixtures.contaminated
 end AuditFixtures
 
-namespace Harmonia.Foundation.AuditTrap
+namespace Harmonia.CS.AuditTrap
 theorem newlyAdded : True := AuditFixtures.protocol
-end Harmonia.Foundation.AuditTrap
-/-- error: axiom audit rejected Harmonia.Foundation.AuditTrap.newlyAdded: AuditFixtures.protocol -/
+end Harmonia.CS.AuditTrap
+/-- error: axiom audit rejected Harmonia.CS.AuditTrap.newlyAdded: AuditFixtures.protocol -/
 #guard_msgs in
-#audit_namespace Harmonia.Foundation.AuditTrap
+#audit_namespace Harmonia.CS.AuditTrap
 
 -- The full audit must discover a newly added theorem automatically, without
 -- adding its name to an audit list.
-/-- error: axiom audit rejected Harmonia.Foundation.AuditTrap.newlyAdded: AuditFixtures.protocol -/
+/-- error: axiom audit rejected Harmonia.CS.AuditTrap.newlyAdded: AuditFixtures.protocol -/
 #guard_msgs in
 #audit_foundations
 

@@ -12,25 +12,27 @@ namespace HarmoniaTests.Compatibility
 private def binder (n : Name) (bi : BinderInfo) : String :=
   s!"{n.eraseMacroScopes}:{n.hasMacroScopes}:{repr bi} "
 
-private def encode : Expr → String
+-- Restore only constant and projection references from the historical API.
+-- Binder names and literals remain byte-for-byte part of the contract.
+private def encode (historical : Name → Name) : Expr → String
   | .bvar i => s!"#{i} "
   | .sort u => s!"S{repr u} "
-  | .const n us => s!"C{n} {repr us} "
-  | .app f a => "A" ++ encode f ++ encode a
-  | .lam n d b bi => "L" ++ binder n bi ++ encode d ++ encode b
-  | .forallE n d b bi => "F" ++ binder n bi ++ encode d ++ encode b
-  | .letE n t v b _ => "D" ++ binder n .default ++ encode t ++ encode v ++ encode b
+  | .const n us => s!"C{historical n} {repr us} "
+  | .app f a => "A" ++ encode historical f ++ encode historical a
+  | .lam n d b bi => "L" ++ binder n bi ++ encode historical d ++ encode historical b
+  | .forallE n d b bi => "F" ++ binder n bi ++ encode historical d ++ encode historical b
+  | .letE n t v b _ => "D" ++ binder n .default ++ encode historical t ++ encode historical v ++ encode historical b
   | .lit l => s!"V{repr l} "
-  | .proj n i e => s!"P{n} {i} " ++ encode e
-  | .mdata _ e => encode e
+  | .proj n i e => s!"P{historical n} {i} " ++ encode historical e
+  | .mdata _ e => encode historical e
   | .fvar _ | .mvar _ => panic! "open kernel declaration"
 
-private def signature (ci : ConstantInfo) : CommandElabM String := do
+private def signature (historical : Name → Name) (ci : ConstantInfo) : CommandElabM String := do
   let env ← getEnv
   let n := ci.name
   let kind := match ci with
     | .thmInfo _ => "theorem"
-    | .inductInfo v => s!"inductive {isStructure env n} {isClass env n} {v.numParams} {v.ctors}"
+    | .inductInfo v => s!"inductive {isStructure env n} {isClass env n} {v.numParams} {v.ctors.map historical}"
     | .ctorInfo v => s!"constructor {v.cidx}"
     | .defnInfo v => if v.hints matches .abbrev then "abbrev" else "def"
     | .opaqueInfo _ => "opaque"
@@ -38,7 +40,7 @@ private def signature (ci : ConstantInfo) : CommandElabM String := do
   let inst ← liftCoreM <| Meta.isInstance n
   let red ← getReducibilityStatus n
   let proj := (← getProjectionFnInfo? n).map (·.i)
-  return s!"{kind} {ci.levelParams} {isProtected env n} {inst} {repr red} {proj} {encode ci.type}"
+  return s!"{kind} {ci.levelParams} {isProtected env n} {inst} {repr red} {proj} {encode historical ci.type}"
 
 private structure Report where
   name : String
@@ -51,7 +53,7 @@ private structure Report where
   theorems : Nat := 0
   deriving ToJson
 
-private def inspectModule (m : Name) (data : ModuleData) : CommandElabM Report := do
+private def inspectModule (historical : Name → Name) (m : Name) (data : ModuleData) : CommandElabM Report := do
   let env ← getEnv
   let path := m.toString.replace "." "/" ++ ".lean"
   let (deps, _, msgs) ← Elab.parseImports (← IO.FS.readFile path) path
@@ -67,13 +69,15 @@ private def inspectModule (m : Name) (data : ModuleData) : CommandElabM Report :
     let name := n.toString
     if ci matches .thmInfo _ then r := { r with theorems := r.theorems + 1 }
     -- Check even unused, private and generated declarations, in any namespace.
+    if (`Harmonia.Foundation).isPrefixOf n || (`Harmonia.Distributed.Information).isPrefixOf n then
+      r := { r with violations := r.violations.push (name, "retired namespace") }
     if ci.isUnsafe then
       r := { r with violations := r.violations.push (name, "unsafe") }
     if ci matches .axiomInfo _ then
       r := { r with violations := r.violations.push (name, "axiom") }
     for ax in ← collectAxioms n do
       if ax == ``Classical.choice then
-        r := { r with choice := r.choice.push (name, ← signature ci) }
+        r := { r with choice := r.choice.push (name, ← signature historical ci) }
       else if ax != ``propext && ax != ``Quot.sound then
         r := { r with violations := r.violations.push (name, ax.toString) }
     -- Declaration ranges include constructors, projections and derived instances.
@@ -85,14 +89,16 @@ private def inspectModule (m : Name) (data : ModuleData) : CommandElabM Report :
     if (n matches .str _ "decEq" | .str _ "repr") &&
         (← liftCoreM <| Meta.isInstance n.getPrefix) then
       continue
-    r := { r with signatures := r.signatures.push (name, ← signature ci) }
+    r := { r with signatures := r.signatures.push (name, ← signature historical ci) }
   return r
 
-def inspect : CommandElabM Unit := do
+def inspect (renames : List (Name × Name)) : CommandElabM Unit := do
+  let names := renames.foldl (fun acc (n, old) => acc.insert n old) ({} : NameMap Name)
+  let historical := fun n => names.find? n |>.getD n
   unless Lean.versionString == "4.35.0" do throwError "expected Lean 4.35.0"
   let env ← getEnv
   for m in env.header.moduleNames, data in env.header.moduleData do
     if (`Harmonia).isPrefixOf m then
-      IO.println (toJson (← inspectModule m data)).compress
+      IO.println (toJson (← inspectModule historical m data)).compress
 
 end HarmoniaTests.Compatibility

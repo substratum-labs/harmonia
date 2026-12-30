@@ -14,8 +14,40 @@
       "Harmonia.version": "a479b950d08b0c551caccdb36b82e63b",
       "Harmonia.welcomeBanner": "a479b950d08b0c551caccdb36b82e63b"
     },
-    "Harmonia.Composition": {},
-    "Harmonia.Composition.IOA": {
+    "Harmonia.CS": {},
+    "Harmonia.CS.Behavior": {
+      "Harmonia.Foundation.visibleTrace_iff_history": "39c596d5b1ad854216147c3305ea284c"
+    },
+    "Harmonia.CS.Control": {
+      "Harmonia.CS.Strategy": "688a160a1bd381ca2e4065c4247b27fa",
+      "Harmonia.CS.Strategy.Outcome": "3e50fc11c350b9c10ef76f2127806968",
+      "Harmonia.CS.Strategy.Outcome.legal": "efdda7732804e30111ec6379055b0904",
+      "Harmonia.CS.Strategy.agrees": "b1d7e8b431510d76d9e47efe578949f9",
+      "Harmonia.CS.Strategy.choose": "a8295730eee9d81632111e39542eb649",
+      "Harmonia.CS.Strategy.knows_legal": "20af8b71704bce961ab823517850aece",
+      "Harmonia.CS.Strategy.legal": "974cbf06f9ab45651d96bc5c62c845c5",
+      "Harmonia.CS.Strategy.mk": "05eb4e0405fccea383b6d7aff09d682d",
+      "Harmonia.CS.Strategy.respects": "335aa83f28a80687725b352373e58a26"
+    },
+    "Harmonia.CS.Dynamics": {},
+    "Harmonia.CS.Execution": {},
+    "Harmonia.CS.Execution.History": {
+      "Harmonia.Foundation.execution_iff_history": "ed138c04f5cd932e0e2450a3b5c721b1",
+      "Harmonia.Foundation.initialized_iff_history": "09ada998b8a999bb65da4a03157d6d69",
+      "Harmonia.Models.History": "337449b4eb842c22cbc3814ba1edb2a4",
+      "Harmonia.Models.History.Always": "2262b7f9a3aae3087c8120662085954f",
+      "Harmonia.Models.History.Every": "d7e0491e3b9f367bf8436106902e7b77",
+      "Harmonia.Models.History.Every.mono": "72486d8779e2162bf17ba6d835577f7c",
+      "Harmonia.Models.History.Terminal": "2262b7f9a3aae3087c8120662085954f",
+      "Harmonia.Models.History.Valid": "15d00e2081a8fbba35766ef24cae820e",
+      "Harmonia.Models.History.cons": "6ee1f2dc5c18199b9a1c767294333748",
+      "Harmonia.Models.History.execution": "2e49eaf87a44ab6abadde8b3118e61d4",
+      "Harmonia.Models.History.first": "c4ac41d6351ced7ee7d7a977b124d165",
+      "Harmonia.Models.History.labels": "24c8328a437d90d0543772988220afe7",
+      "Harmonia.Models.History.last": "c4ac41d6351ced7ee7d7a977b124d165",
+      "Harmonia.Models.History.nil": "f1681c0ab12c70c52c0577fd1ed50e95"
+    },
+    "Harmonia.CS.IOA": {
       "Harmonia.Composition.IOA": "0c6b9618734e0641273f31e22b76f77b",
       "Harmonia.Composition.IOA.LocalStep": "f96ccc1a48e99c3d05b6fb283e982ed0",
       "Harmonia.Composition.IOA.Schedule": "46e45e17a5a9e12a6fb386e06b097492",
@@ -51,30 +83,109 @@
       "Harmonia.Composition.IOA.step": "e6d9df343c16f5d5959750293c34d454",
       "Harmonia.Composition.IOA.system": "c926c588da2cb6b8faf0e5a7d804c23d"
     },
-    "Harmonia.Composition.Interface": {
+    "Harmonia.CS.Information": {},
+    "Harmonia.CS.Interface": {
       "Harmonia.Composition.Compatible": "e3534c9c91959ce3164fb5f08a02f944",
       "Harmonia.Composition.Compatible.symm": "301cec0dc2b2aa4551145805a4feb981",
       "Harmonia.Composition.Enabled": "ad728fb6fcf803d0e0f46316b95f07b8",
       "Harmonia.Composition.ExternallySupplied": "371877054aa567c38d01c2a6496da58c",
       "Harmonia.Composition.LocallyControlled": "371877054aa567c38d01c2a6496da58c",
-      "Harmonia.Composition.Occurrence": "59b77a9248700e711dcd0428578c15ce",
-      "Harmonia.Composition.Occurrence.action": "dc128f7cf951abcc74a9f962ef414d32",
-      "Harmonia.Composition.Occurrence.actor": "a0c32c5f5040dcbe2d36a172dfe665aa",
-      "Harmonia.Composition.Occurrence.mk": "fc4856127f19d038a57cfda553f46396",
-      "Harmonia.Composition.Respects": "2a3a6644e3cfb93ff023f383b6404361",
-      "Harmonia.Composition.Respects.knows": "115f3c592bbc1902650a0d1726e43fa0",
-      "Harmonia.Composition.Respects.refine": "057e60866b8a35a430009e8c22d47f9a",
       "Harmonia.Composition.Role": "66ae8113434a570a02d0036e929501d5",
       "Harmonia.Composition.Role.absent": "8fbf02243e89a428acfbe1ec8b84251d",
       "Harmonia.Composition.Role.input": "cad65bc19c6459d715e92de492030211",
       "Harmonia.Composition.Role.internal": "cc5fd1d7cbd4eab363ea9a329da78759",
       "Harmonia.Composition.Role.output": "1981d7f8663648d69525bec25b904023",
       "Harmonia.Composition.RoleMap": "61a1cf80159a9e9c83aba9603646f1cc",
-      "Harmonia.Composition.allocate_permitted": "b43778ee09b097a618ee7512e2f22bce",
-      "Harmonia.Composition.instDecidableEqRole": "dad0e6d0fc58ebf4b3477c6a3d1fdf86",
+      "Harmonia.Composition.instDecidableEqRole": "dad0e6d0fc58ebf4b3477c6a3d1fdf86"
+    },
+    "Harmonia.CS.Observation": {
+      "Harmonia.CS.Observation.Possible": "5e5890d24e464e336fb5826cb82e2f7d",
+      "Harmonia.CS.Observation.Sufficient": "05674d757ff5b15adeff655502e3b00d",
+      "Harmonia.CS.Observation.joint": "93b4184d831737e7c71f17239518bed4",
+      "Harmonia.CS.Observation.possible_joint_iff": "d0c38712cd5503dea964f8ded1ecaebc",
+      "Harmonia.CS.Observation.sameView_joint_iff": "b2831c03dc6afa55108ce8226a8f39e8",
+      "Harmonia.CS.Observation.sufficient_iff": "11476d05557f8df3859f16c3b8f8d6b8"
+    },
+    "Harmonia.CS.Occurrence": {
+      "Harmonia.Composition.Occurrence": "59b77a9248700e711dcd0428578c15ce",
+      "Harmonia.Composition.Occurrence.action": "dc128f7cf951abcc74a9f962ef414d32",
+      "Harmonia.Composition.Occurrence.actor": "a0c32c5f5040dcbe2d36a172dfe665aa",
+      "Harmonia.Composition.Occurrence.mk": "fc4856127f19d038a57cfda553f46396"
+    },
+    "Harmonia.CS.Problem": {
+      "Harmonia.CS.FiniteTask": "3a425eb5a0492fb5bdafaf05dccc8608",
+      "Harmonia.CS.FiniteTask.Safe": "d2999d6fab6a17f0ee8f7276ef04f1d0",
+      "Harmonia.CS.FiniteTask.accepts": "2efeca6259be59d9642c66196a884f1e",
+      "Harmonia.CS.FiniteTask.assumption": "6eb113a81e1f8a0316cadaec82054b25",
+      "Harmonia.CS.FiniteTask.claim": "4b6d4fdcb77499018bc09f7e29d899d3",
+      "Harmonia.CS.FiniteTask.mk": "80cb00d84d12fb05a1b6d8290ffdf92f",
+      "Harmonia.CS.FiniteTask.obs": "3069e6dcb491251c2e0872e75f2669c4",
+      "Harmonia.CS.FiniteTask.safe_iff_holds": "2ee1225ced633277be6b74a4c9066ce4",
+      "Harmonia.Models.Candidate": "4f4c132a0ff0cd2a82b0286817fbf0c6",
+      "Harmonia.Models.Candidate.algorithm": "d7e1e512f1a8abc53d627636270db15c",
+      "Harmonia.Models.Candidate.compatible": "0c99c91f6052a622f4485ae7ead9ec54",
+      "Harmonia.Models.Candidate.mk": "0f264971fdaa94090400cef4270338f8",
+      "Harmonia.Models.Claim": "75fed8dc1571115a2dabe3842b984391",
+      "Harmonia.Models.Claim.Admits": "9046391cfba74deb227da5ab421fb1a1",
+      "Harmonia.Models.Claim.Counterexample": "10871e6a8f57fa79fc2f6d90a6339658",
+      "Harmonia.Models.Claim.Counterexample.refute": "2fd192daebc195acc7ed1323b2d92b1d",
+      "Harmonia.Models.Claim.Holds": "10871e6a8f57fa79fc2f6d90a6339658",
+      "Harmonia.Models.Claim.Holds.strengthen": "d3b277247c669e3542217dfb0abdac30",
+      "Harmonia.Models.Claim.Holds.weaken": "ce625a3f0b0d8cc5f4357f3e67d2d1b9",
+      "Harmonia.Models.Claim.Nonvacuous": "10871e6a8f57fa79fc2f6d90a6339658",
+      "Harmonia.Models.Claim.Serves": "72aace9c117d54296f553e0ea318fe52",
+      "Harmonia.Models.Claim.assumption": "111af264a490f05ff3f93403e8275d70",
+      "Harmonia.Models.Claim.candidate": "14f84e247979555117dd9452315a4b5d",
+      "Harmonia.Models.Claim.goal": "20321910e9df9b9bcbd3454a5972f661",
+      "Harmonia.Models.Claim.mk": "879851d6073891fc9ddd5e69a2d024cf",
+      "Harmonia.Models.Model": "5322be2e5cfb7987ff40e38d8aa757f0",
+      "Harmonia.Models.Model.allowed": "93bf09f4f6d366008c6b0a2290411cfe",
+      "Harmonia.Models.Model.build": "b6bbb831e0aec679ec40175d8b6464ab",
+      "Harmonia.Models.Model.compatible": "31c88a5c1b2f6d4641c6b7f72a3ab075",
+      "Harmonia.Models.Model.mk": "2a44a3e0c70deca76a95a60506a48706",
+      "Harmonia.Models.Predicate": "73ab2432af174cb3ecc9ee3c3ac65631",
+      "Harmonia.Models.built": "c1e2f04bb32150492d2e4fdb8031a0c4",
+      "Harmonia.Models.direct": "9268518906d71147d51578b537b62571",
+      "Harmonia.Models.direct_iff": "e4eff9be7a55e06c46cba228b99d9d23"
+    },
+    "Harmonia.CS.Projection": {},
+    "Harmonia.CS.Refinement": {},
+    "Harmonia.CS.Respects": {
+      "Harmonia.Composition.Respects": "2a3a6644e3cfb93ff023f383b6404361",
+      "Harmonia.Composition.Respects.knows": "115f3c592bbc1902650a0d1726e43fa0",
+      "Harmonia.Composition.Respects.refine": "057e60866b8a35a430009e8c22d47f9a",
       "Harmonia.Composition.no_unseen_bit": "588c48f53057a9c15b39dcabd1a32a32",
       "Harmonia.Composition.respects_iff_closed": "9ae0bf715b497f86ed1a558b2bee2ee0",
-      "Harmonia.Composition.respects_view": "1f685f9438f2ad66281db494cc401635",
+      "Harmonia.Composition.respects_view": "1f685f9438f2ad66281db494cc401635"
+    },
+    "Harmonia.CS.Solvability": {
+      "Harmonia.CS.FiniteProblem": "dc4cec24dfb9b078c8ec199b3258a965",
+      "Harmonia.CS.FiniteProblem.Impossible": "e839c377fbc4ec653a24dfc64f3505ed",
+      "Harmonia.CS.FiniteProblem.InScope": "e839c377fbc4ec653a24dfc64f3505ed",
+      "Harmonia.CS.FiniteProblem.Realizable": "e839c377fbc4ec653a24dfc64f3505ed",
+      "Harmonia.CS.FiniteProblem.Solutions": "bda90a9c2508b50e2ef4cc9324344523",
+      "Harmonia.CS.FiniteProblem.Solves": "a9125ed56f0e91a22cb422e0d15d16ed",
+      "Harmonia.CS.FiniteProblem.Solves.nonvacuous": "2c4391f45a812a1c2f57d026adbeb245",
+      "Harmonia.CS.FiniteProblem.impossible_of_counterexample": "09338256ba5db68066f1a355268f0adb",
+      "Harmonia.CS.FiniteProblem.mk": "a2f7f21b2490a30c78dacff9c79093b8",
+      "Harmonia.CS.FiniteProblem.not_solves_of_counterexample": "73229b8472dabdbca68bb6f080215374",
+      "Harmonia.CS.FiniteProblem.realizable_iff_nonempty": "531c045ab4f0401f8ab4618d03e78471",
+      "Harmonia.CS.FiniteProblem.solves_iff": "1923ee64128b6165ebaabf812935c377",
+      "Harmonia.CS.FiniteProblem.success": "a43170a1110cf56a587c03ce4bbc6dd5",
+      "Harmonia.CS.FiniteProblem.task": "c9abd8636a6ca5d690fb5b4283cec04b",
+      "Harmonia.CS.FiniteProblem.useful": "80b2fafbc2c3637a6f7cee4597f9b1b1"
+    },
+    "Harmonia.CS.Specification": {
+      "Harmonia.Verification.EdgeSafe": "187d676348f816b67e27e6c9d9a2d36e",
+      "Harmonia.Verification.StateSafe": "ffb0e41593e292f43c4341e7558bcd1c",
+      "Harmonia.Verification.always_of_safe": "0929ae535fb7bece17dab6b5bc90aa88",
+      "Harmonia.Verification.every_of_safe": "1ded73b0dcb8ea5cdf4ceb8de45dce70"
+    },
+    "Harmonia.Composition": {},
+    "Harmonia.Composition.IOA": {},
+    "Harmonia.Composition.Interface": {},
+    "Harmonia.Composition.Network": {
+      "Harmonia.Composition.allocate_permitted": "b43778ee09b097a618ee7512e2f22bce",
       "Harmonia.Composition.sendOccurrence": "dbba4665656612db46b54661113aa92f"
     },
     "Harmonia.Core.Execution": {
@@ -88,6 +199,19 @@
       "Harmonia.Foundation.observations": "b4f8521258536b7d294a8dccf358d9ec",
       "Harmonia.Foundation.observations_append": "7730e979dc1129661fd619b9ae7b393e",
       "Harmonia.Foundation.reachable_iff_execution": "88bbd0e718ed2f11daa573dcffb0089a"
+    },
+    "Harmonia.Core.Information": {
+      "Harmonia.Distributed.Information.Agrees": "e8f9c8cd07a474f63ccb13f706b7ae02",
+      "Harmonia.Distributed.Information.Knows": "dd18ceeebc6ea4a6df90ba465023498b",
+      "Harmonia.Distributed.Information.Knows.factive": "768e91761408f43ff4552a75d545e6e5",
+      "Harmonia.Distributed.Information.Refines": "e25b60435ebc0e6f9a5af27eeb5340a9",
+      "Harmonia.Distributed.Information.Refines.knows": "b3b4db3240f6079411bba7bc22d1ffd3",
+      "Harmonia.Distributed.Information.SameView": "12735c4b97d62d6189c669f558c6e524",
+      "Harmonia.Distributed.Information.agrees_iff_knows": "3b70b6180002a6814d6112708917d2c3",
+      "Harmonia.Distributed.Information.agrees_of_view": "b8c0aadddd1d59cd4a6733a4eed81f36",
+      "Harmonia.Distributed.Information.knows_precondition": "c4fbbe14ab5424b5de22ef1878969243",
+      "Harmonia.Distributed.Information.refines_iff_knows": "4de1c32fec890b3fe6cedd4a9bdf24e0",
+      "Harmonia.Distributed.Information.sameView_equivalence": "eedf2c22b15eab97600ea7afcdd1ef0c"
     },
     "Harmonia.Core.Invariant": {
       "Harmonia.Foundation.Initially": "114820ddc8e45ef720defa2fd69a43cd",
@@ -132,6 +256,123 @@
       "Harmonia.Foundation.WeakForwardSimulation.visibleTrace_inclusion": "3349e91f68df1535df545b6c5c641f19"
     },
     "Harmonia.Distributed": {},
+    "Harmonia.Distributed.Algorithms": {},
+    "Harmonia.Distributed.Algorithms.BFTQuorumCommit": {
+      "Harmonia.VerifiedProtocols.BFTQuorumCommit.view_safety": "93302ddb9deff0fd478f04fc118da3ad"
+    },
+    "Harmonia.Distributed.Algorithms.FIFO": {
+      "Harmonia.Distributed.FIFO.implements": "773a3c2cbfefbc94d533daf3ac6bb934",
+      "Harmonia.Distributed.FIFO.payload_delivery_prefix": "bbfac08e0d8e2f0395f4f6fa2e7c1d27",
+      "Harmonia.Distributed.FIFO.serial_implements": "0dc6931c9327ffcdbec43e671ddf4df4"
+    },
+    "Harmonia.Distributed.Algorithms.FloodSet": {
+      "Harmonia.Models.FloodSet.Action": "cac4bf1748ae6b19e4265a879639b195",
+      "Harmonia.Models.FloodSet.Allowed": "351b96b9deff807ac34aa1cea34b9abf",
+      "Harmonia.Models.FloodSet.Cell": "f4ae6aeb52cee4662adcde5f046b7a4b",
+      "Harmonia.Models.FloodSet.Cell.mk": "ca96db3af4837d71c44031dbc5d34de8",
+      "Harmonia.Models.FloodSet.Cell.stopped": "2a36e40948574656f32805ca65c5ab14",
+      "Harmonia.Models.FloodSet.Cell.view": "d23c00c9c2506f010844dd08e2a7d59c",
+      "Harmonia.Models.FloodSet.Crash": "cac4bf1748ae6b19e4265a879639b195",
+      "Harmonia.Models.FloodSet.State": "0f67c2cd6018ce1b95c58236a7d30916",
+      "Harmonia.Models.FloodSet.decision": "ac560db5f82a3f1ce1d25430ff88ebc6",
+      "Harmonia.Models.FloodSet.failures": "ffc1a42b6ddae99ac5d8050610e2b89d",
+      "Harmonia.Models.FloodSet.initial": "6d50bc491fdc07cd89d7d4bec2c20294",
+      "Harmonia.Models.FloodSet.instDecidableAllowed": "e5874475458cdc37ab36dd20df805d79",
+      "Harmonia.Models.FloodSet.instDecidableEqCell": "03de896e7fee574904dec2a7a9d8c6db",
+      "Harmonia.Models.FloodSet.minimum": "2e512493d7460191870a516b91d3b71d",
+      "Harmonia.Models.FloodSet.receive": "88112632b4c3b14cb360a001ad2c25c8",
+      "Harmonia.Models.FloodSet.rounds": "3bd43b60a69744da4b63ae969c6b8918",
+      "Harmonia.Models.FloodSet.singleton": "e401afa473cb5241e0e0fdf0e646e367"
+    },
+    "Harmonia.Distributed.Algorithms.FloodSet.Draws": {
+      "Harmonia.Models.FloodSet.Three.disagreement_mass": "34ed0f310e21f151e820ffe65f3f8f7b",
+      "Harmonia.Models.FloodSet.Three.draws": "4e328a477650531a2617f821258b49f2",
+      "Harmonia.Models.FloodSet.Three.marginals": "16dfadfd6a81784418eb4ac0c327798d",
+      "Harmonia.Models.FloodSet.Three.support": "2146749a623e7e31e17404529e57ab0b"
+    },
+    "Harmonia.Distributed.Algorithms.FloodSet.Three": {
+      "Harmonia.Models.FloodSet.Three.after": "95eddcfffa81a4c83c9f0a32f02c7d73",
+      "Harmonia.Models.FloodSet.Three.asymmetric": "67979d313dc00f51d4803447dad4f823",
+      "Harmonia.Models.FloodSet.Three.classify": "c77f9eb7ede3f4e9cb00c9ac2b130645",
+      "Harmonia.Models.FloodSet.Three.crash": "2c6266bb9111be0f18e0a8073b667784",
+      "Harmonia.Models.FloodSet.Three.disagree": "a7324dda9d09fb2bb4b0170f3489a097",
+      "Harmonia.Models.FloodSet.Three.disagreement": "f47180d1584dd2937c3bf01ac5fbae2e",
+      "Harmonia.Models.FloodSet.Three.early_iff": "ca44f5b3642294b221967b57b8090adb",
+      "Harmonia.Models.FloodSet.Three.first": "0279b09cf852af72835450fd67b85399",
+      "Harmonia.Models.FloodSet.Three.first_agreement_iff": "44800d37e364af952816c1594b1526b5",
+      "Harmonia.Models.FloodSet.Three.first_legal": "402ea78777c3395d05c6bb4685ca344a",
+      "Harmonia.Models.FloodSet.Three.grouped_equal": "388e12d00c3807a8015a1f6968e6771f",
+      "Harmonia.Models.FloodSet.Three.grouped_legal": "41389aaba6e4c2745dea960afe765d33",
+      "Harmonia.Models.FloodSet.Three.input": "3519ac134cb26ea601b502784e50c77c",
+      "Harmonia.Models.FloodSet.Three.later": "ee5a9f74fa3cda4e7b05e2eddc63c549",
+      "Harmonia.Models.FloodSet.Three.model": "88b63ae3b0d850393dab364a6e8b8025",
+      "Harmonia.Models.FloodSet.Three.no_grouped_replay": "25e77b1529babcf4274e36c363785056",
+      "Harmonia.Models.FloodSet.Three.protocol": "1b414a3d3cfa3effd2422dd9322a061e",
+      "Harmonia.Models.FloodSet.Three.repaired": "ee92bf0ee9ce6f812f075d6bbb0a08f8",
+      "Harmonia.Models.FloodSet.Three.same_local": "ca384229afbd1cfb1e491cac816f3898",
+      "Harmonia.Models.FloodSet.Three.schedule": "c662c60f804f614aa623da15ce65ac03",
+      "Harmonia.Models.FloodSet.Three.second_legal": "7d0b5a14ee28ae46491a85768cde3656",
+      "Harmonia.Models.FloodSet.Three.start": "d7fbadde277309dae42365c7ffc92521",
+      "Harmonia.Models.FloodSet.Three.stopped_observer": "6fc6eb17f8a9cdd48911a820bcf1b917",
+      "Harmonia.Models.FloodSet.Three.verdict": "2ff531c53544bc0a04f903ce35a59a8b"
+    },
+    "Harmonia.Distributed.Algorithms.Lease": {
+      "Harmonia.Models.Lease.Grant": "ae20f2fd6f0201df6acd2282c326ddae",
+      "Harmonia.Models.Lease.Grant.first": "4ad06ef446452a8c895c8a44854ba9f1",
+      "Harmonia.Models.Lease.Grant.second": "95571d67907a918e6fd51e76eed2c5af",
+      "Harmonia.Models.Lease.Policy": "0d0b71781c0a0902d2e8d611fdcffc32",
+      "Harmonia.Models.Lease.Policy.cached": "db1a703ce3d15eb1c42746d7a11a45f7",
+      "Harmonia.Models.Lease.Policy.strict": "5ba6b3134e456cf1c07a8907ce4d2623",
+      "Harmonia.Models.Lease.Policy.token": "1ea334a421d6936c6acdda6be2f56327",
+      "Harmonia.Models.Lease.Reply": "34eb15e1f17862e6a22323cbf5831686",
+      "Harmonia.Models.Lease.Reply.accepted": "bedbe0fecff54f6f8e7c18b4e468ec2f",
+      "Harmonia.Models.Lease.Reply.observed": "942cf3eb8b04469ef03aac1c597e9427",
+      "Harmonia.Models.Lease.Reply.refused": "33c0928ba5d95d05029b5c2056e493a9",
+      "Harmonia.Models.Lease.Reply.transferred": "e696262094a51c3da90b117acf105f5f",
+      "Harmonia.Models.Lease.Request": "6add27c8fe4cbe4c033da974de1d74a8",
+      "Harmonia.Models.Lease.Request.commit": "16c73883af22a83c67c3035ad6b4fa9e",
+      "Harmonia.Models.Lease.Request.read": "849c8560ae5e067bb88664cb94c24e5e",
+      "Harmonia.Models.Lease.State": "5d0a35b1ae09a76d4fd9b17a0f7528f5",
+      "Harmonia.Models.Lease.State.cached": "be8b79aba25296945aff2b1662b68a24",
+      "Harmonia.Models.Lease.State.current": "9bba5bd96676ed89cf278ec1dbfdfadc",
+      "Harmonia.Models.Lease.State.mk": "ac8e0cd705ed6d71b6a1d9c540b8163b",
+      "Harmonia.Models.Lease.State.written": "a4d56e5fdf4d539a0cb68307fa18d9be",
+      "Harmonia.Models.Lease.cached_success": "c80f7e777d3b4c012b8e7d740843a054",
+      "Harmonia.Models.Lease.check": "5a69369b6969e7da5f13366b8f53e2d9",
+      "Harmonia.Models.Lease.check_of_success": "02da88eecb9c08317c50079aaedfd800",
+      "Harmonia.Models.Lease.committed": "6d6b403509bc74ec0efe6835844ed0d5",
+      "Harmonia.Models.Lease.contract": "be0c1be11b9ea524f826c11b6ba30459",
+      "Harmonia.Models.Lease.current_of_success": "ea80ee2df0f6743c2f5abf3a275cd63b",
+      "Harmonia.Models.Lease.current_of_token_success": "474cfdedce8c4b8624e8e2217a4692e3",
+      "Harmonia.Models.Lease.fresh_success": "370fa4e9255a59f06295ec105886b6d0",
+      "Harmonia.Models.Lease.handoff": "9f089b2c28476b2bcf877e1d0a6228d5",
+      "Harmonia.Models.Lease.instDecidableEqGrant": "441b5e8b5c809b7cfb06942c92a37cd8",
+      "Harmonia.Models.Lease.instDecidableEqReply": "6fa4bc0210f870dcebb3dee975f1fd0f",
+      "Harmonia.Models.Lease.instDecidableEqRequest": "91f28ebdc6797a6df55928a4e8a0ec42",
+      "Harmonia.Models.Lease.late": "6d6b403509bc74ec0efe6835844ed0d5",
+      "Harmonia.Models.Lease.late_refusal": "2648489e93ccc1cc1891112ecb47592c",
+      "Harmonia.Models.Lease.normal_success": "e296b9a6cfedbe366d3995980759e8ec",
+      "Harmonia.Models.Lease.permit": "5ae0a61a508bf7986d6ea09e606f1ac8",
+      "Harmonia.Models.Lease.read_first": "71f1aa14652306c64b9188b451619109",
+      "Harmonia.Models.Lease.ready": "6d6b403509bc74ec0efe6835844ed0d5",
+      "Harmonia.Models.Lease.service": "1de31d8d69a99b255616e1d47a893186",
+      "Harmonia.Models.Lease.start": "6d6b403509bc74ec0efe6835844ed0d5",
+      "Harmonia.Models.Lease.store": "5f6c4b03935617f36944bf5f99dc909d",
+      "Harmonia.Models.Lease.token_reuse": "fbe7c996147c36004afd0d298ec3308a"
+    },
+    "Harmonia.Distributed.Algorithms.Lease.History": {
+      "Harmonia.Models.Lease.cached_legal": "bf362ec9ec726a4ca0f654675a08c5d2",
+      "Harmonia.Models.Lease.race": "73a86643a428ec88a9e2f035caa7bc83",
+      "Harmonia.Models.Lease.refusal_legal": "897000a39c7431ce1a10cd4ddef03666",
+      "Harmonia.Models.Lease.spec": "c55a1021ae6af419f8220a88d1882ef9",
+      "Harmonia.Models.Lease.strict_impossible": "5350ff26f3f6f7bb2a86115f36f6dedf"
+    },
+    "Harmonia.Distributed.Algorithms.QuorumLease": {
+      "Harmonia.VerifiedProtocols.QuorumLease.epoch_safety": "6094661f5d889dbcca51f9e7e7dd302e"
+    },
+    "Harmonia.Distributed.Algorithms.TwoPhaseCommit": {
+      "Harmonia.VerifiedProtocols.TwoPhaseCommit.transaction_safety": "82723d07bd76a2ba3190e2c1ab4f5b45"
+    },
     "Harmonia.Distributed.Ballots": {
       "Harmonia.Distributed.Ballots.Chosen": "bc81c70fdd096d7b5ef83e4438d69bea",
       "Harmonia.Distributed.Ballots.Cross": "c123996a74084324ff067a2f75a49775",
@@ -194,17 +435,25 @@
       "Harmonia.Distributed.CommitProgress.outcome_valid": "7fb933a24863653886d7e22224608371",
       "Harmonia.Distributed.CommitProgress.termination": "12e7d4c83a61aa9101c77bac9f85e184"
     },
-    "Harmonia.Distributed.Coordination": {
+    "Harmonia.Distributed.Coordination": {},
+    "Harmonia.Distributed.Coordination.Commit": {
       "Harmonia.Distributed.Ballots.Abort": "a1f1c946132c2a7c9b15cb6ea2734db7",
       "Harmonia.Distributed.Ballots.Authorized": "f38b34255faad0bfcf71f5978f7d7e6f",
       "Harmonia.Distributed.Ballots.Commit": "a1f1c946132c2a7c9b15cb6ea2734db7",
+      "Harmonia.Distributed.Ballots.commit_valid": "17972caf62c4acf590c397f7048c95cb",
+      "Harmonia.Distributed.Ballots.incompatible": "9a88ef88d3d12dfe46d9aff2cf55c472",
+      "Harmonia.Distributed.Ballots.unresolved": "b0feea87e18493d10e21f79ee40b1171"
+    },
+    "Harmonia.Distributed.Coordination.Fencing": {
       "Harmonia.Distributed.Ballots.Fencing.Allows": "1eb1324daf913adc870d41d4be0a8c48",
       "Harmonia.Distributed.Ballots.Fencing.applyRequest": "aba93887d0b098e6045fad2542f647a2",
       "Harmonia.Distributed.Ballots.Fencing.crash": "88062c1bc3b6f6ec34a5145c0c0e8552",
       "Harmonia.Distributed.Ballots.Fencing.late_unchanged": "5b3661172de992ec80202bce6a8e97b2",
       "Harmonia.Distributed.Ballots.Fencing.recover": "88062c1bc3b6f6ec34a5145c0c0e8552",
       "Harmonia.Distributed.Ballots.Fencing.reject_after_recovery": "9231791eb4a06a8aac5400f3b6476096",
-      "Harmonia.Distributed.Ballots.Fencing.step_rejection": "f1697203ff1bcc481fca236b8b875901",
+      "Harmonia.Distributed.Ballots.Fencing.step_rejection": "f1697203ff1bcc481fca236b8b875901"
+    },
+    "Harmonia.Distributed.Coordination.Tags": {
       "Harmonia.Distributed.Ballots.Tags.Durable": "141d11ec3754ccd20ee6cd727f2e17de",
       "Harmonia.Distributed.Ballots.Tags.Publish": "2a9ebe6db3c9c44893f27b6753b81239",
       "Harmonia.Distributed.Ballots.Tags.Query": "d1acf99438895bf1a21a86dc931366f1",
@@ -214,15 +463,42 @@
       "Harmonia.Distributed.Ballots.Tags.publish_query": "32bc1d7714016da67e4c1351e6086fea",
       "Harmonia.Distributed.Ballots.Tags.read_query": "add722d2aa78709f4fd1b0456ae5d61d",
       "Harmonia.Distributed.Ballots.Tags.without_write_back": "6062bc805ad15ed95184bc200bb975c7",
-      "Harmonia.Distributed.Ballots.Tags.write_back": "2ac2c29ee3415344427c6cc04ba4de63",
-      "Harmonia.Distributed.Ballots.commit_valid": "17972caf62c4acf590c397f7048c95cb",
-      "Harmonia.Distributed.Ballots.incompatible": "9a88ef88d3d12dfe46d9aff2cf55c472",
-      "Harmonia.Distributed.Ballots.unresolved": "b0feea87e18493d10e21f79ee40b1171"
+      "Harmonia.Distributed.Ballots.Tags.write_back": "2ac2c29ee3415344427c6cc04ba4de63"
+    },
+    "Harmonia.Distributed.Core": {},
+    "Harmonia.Distributed.Core.DecisionTask": {
+      "Harmonia.Distributed.Core.DecisionTask": "a778f3cd565f2014a1290707aa3fd2b0",
+      "Harmonia.Distributed.Core.DecisionTask.Accepts": "ebf1e9e4f30e8b74466644da5075c503",
+      "Harmonia.Distributed.Core.DecisionTask.Agreement": "f9d333703a39f5491fcdba535d32f1d8",
+      "Harmonia.Distributed.Core.DecisionTask.BoundedCompletion": "ebf1e9e4f30e8b74466644da5075c503",
+      "Harmonia.Distributed.Core.DecisionTask.InputOrigin": "75ae9c15ccea749e9d125912b181fdd1",
+      "Harmonia.Distributed.Core.DecisionTask.InputOrigin.unanimity": "88804b92b5bb77e5286ebc92ba54091a",
+      "Harmonia.Distributed.Core.DecisionTask.Participation": "75ae9c15ccea749e9d125912b181fdd1",
+      "Harmonia.Distributed.Core.DecisionTask.Unanimity": "75ae9c15ccea749e9d125912b181fdd1",
+      "Harmonia.Distributed.Core.DecisionTask.deadline": "997727cc5b5c896df9b06c1cbc48fe0b",
+      "Harmonia.Distributed.Core.DecisionTask.input": "875c5de313a454e0d90201d452b5b5e7",
+      "Harmonia.Distributed.Core.DecisionTask.mk": "abe7ec0b816719af9e3aa024b5fb19ed",
+      "Harmonia.Distributed.Core.DecisionTask.participates": "285458005d30cf8fb064e58be7a4be18",
+      "Harmonia.Distributed.Core.DecisionTask.required": "4988195dc1df795ceee6a77d5dccf9aa"
+    },
+    "Harmonia.Distributed.Core.Decisions": {
+      "Harmonia.Distributed.Core.Uniform": "dc6d01a5abe129ee800bdd0545c23368",
+      "Harmonia.Distributed.Core.two_observer_obstruction": "15d3233d7a5e6cef37e27460e562ad98",
+      "Harmonia.Distributed.Core.uniform_of_strategies": "24851e65c6ca58f11901f753207b82e5"
+    },
+    "Harmonia.Distributed.Core.Joint": {
+      "Harmonia.Distributed.Core.Joint": "b619fa0487ef52be62914380c38b5567",
+      "Harmonia.Distributed.Core.Joint.Local": "0940ef0ffe6c58d4fa0dfc86c677017f",
+      "Harmonia.Distributed.Core.Joint.Rectangular": "80b6d6b9e16c709906fa4bdbc3695399",
+      "Harmonia.Distributed.Core.Joint.local_joint_iff": "4818fe7c1094a6e8673cd6d9740c3eda",
+      "Harmonia.Distributed.Core.Joint.project": "d5986c844340e73c49ddf901b281e1be",
+      "Harmonia.Distributed.Core.Joint.rectangular_iff": "43c2544ab010d1f9f5ae94608a34a22f"
+    },
+    "Harmonia.Distributed.Core.Participation": {
+      "Harmonia.Distributed.Core.Follows": "55f6baa6ea962a817f416e23b52c67fb",
+      "Harmonia.Distributed.Core.Supported": "88d5b852527870d8ad987e991c205047"
     },
     "Harmonia.Distributed.FIFO": {
-      "Harmonia.Distributed.FIFO.Event": "e27423830508860b2aa3ae5103819ee2",
-      "Harmonia.Distributed.FIFO.Event.accept": "89004a6acaedb9e96ca47605e1d67f12",
-      "Harmonia.Distributed.FIFO.Event.deliver": "31c607ab0ee64f3b73eb6bae60ad75f0",
       "Harmonia.Distributed.FIFO.Indexed": "2a4781f300fba449d8b05df2db7491fc",
       "Harmonia.Distributed.FIFO.Indexed.extend": "2178437b873a81736d36614eb4e53919",
       "Harmonia.Distributed.FIFO.Indexed.remove": "fcfab99d77afd2d1f5dc566acba63834",
@@ -231,9 +507,6 @@
       "Harmonia.Distributed.FIFO.Packet.mk": "a49c4ac2fb5a3c628256bd7f83c3ee81",
       "Harmonia.Distributed.FIFO.Packet.payload": "9e5a6908ab8a224e12d0bca5b6d79c59",
       "Harmonia.Distributed.FIFO.Packet.seq": "71af501dfac843ebd9f330bacffcba60",
-      "Harmonia.Distributed.FIFO.QueueStep": "18dce15d2bedbbb6177f3c6594f5b172",
-      "Harmonia.Distributed.FIFO.QueueStep.accept": "c9cb8ae53f264be31321aa948013c532",
-      "Harmonia.Distributed.FIFO.QueueStep.deliver": "28a6b3769232087daecc213a4a769d0d",
       "Harmonia.Distributed.FIFO.Related": "740ef2e48ede5b9c3a78a6b34c657f94",
       "Harmonia.Distributed.FIFO.Related.balance": "7ae23ab81689bc93b02d69345ee4f402",
       "Harmonia.Distributed.FIFO.Related.head": "434394e03650bdc1633a4d2e853c5fda",
@@ -272,7 +545,6 @@
       "Harmonia.Distributed.FIFO.Step.txRecover": "9ba551fed7ed8233b4f71efd46f07365",
       "Harmonia.Distributed.FIFO.concrete": "69cf9c02b1dc409d87d4959cb9c34cce",
       "Harmonia.Distributed.FIFO.delivered_prefix": "09317e6b06eec33bb33a53d5e83f28fb",
-      "Harmonia.Distributed.FIFO.ideal": "65d8467cb5bad959976f4017b8925e42",
       "Harmonia.Distributed.FIFO.initial": "93e5440b375378a853d92c9357b2ea85",
       "Harmonia.Distributed.FIFO.instDecidableEqPacket": "cb6c4b80c6bdfe4bde9e1f2034ceb5e2",
       "Harmonia.Distributed.FIFO.serialSimulation": "43507f970d5dfb5c0444af9fdc1177f9",
@@ -280,6 +552,16 @@
       "Harmonia.Distributed.FIFO.serial_trace_inclusion": "a8cc316e75f7b67b3d5f3ce09f06d0b9",
       "Harmonia.Distributed.FIFO.simulation": "adf4d2b92a434cdab96b5207af5d7284",
       "Harmonia.Distributed.FIFO.trace_inclusion": "e3e9c85c0951747119a07cb3df996653"
+    },
+    "Harmonia.Distributed.FIFO.Service": {
+      "Harmonia.Distributed.FIFO.Event": "e27423830508860b2aa3ae5103819ee2",
+      "Harmonia.Distributed.FIFO.Event.accept": "89004a6acaedb9e96ca47605e1d67f12",
+      "Harmonia.Distributed.FIFO.Event.deliver": "31c607ab0ee64f3b73eb6bae60ad75f0",
+      "Harmonia.Distributed.FIFO.QueueStep": "18dce15d2bedbbb6177f3c6594f5b172",
+      "Harmonia.Distributed.FIFO.QueueStep.accept": "c9cb8ae53f264be31321aa948013c532",
+      "Harmonia.Distributed.FIFO.QueueStep.deliver": "28a6b3769232087daecc213a4a769d0d",
+      "Harmonia.Distributed.FIFO.contract": "46bd8bfe1bb5541864cc5e1e7893e7ef",
+      "Harmonia.Distributed.FIFO.ideal": "65d8467cb5bad959976f4017b8925e42"
     },
     "Harmonia.Distributed.FIFOProgress": {
       "Harmonia.Distributed.FIFO.Progress.QueueRun": "ce99f4bebab46fafd859f65d976f3a38",
@@ -385,19 +667,23 @@
       "Harmonia.Distributed.History.serializable_project": "275a2f13a486b8d8c6e75db5a4499439",
       "Harmonia.Distributed.History.unique_id": "77db7a1c6f7fae559d6a2442430b2f2d"
     },
-    "Harmonia.Distributed.Information": {
-      "Harmonia.Distributed.Information.Agrees": "e8f9c8cd07a474f63ccb13f706b7ae02",
-      "Harmonia.Distributed.Information.Knows": "dd18ceeebc6ea4a6df90ba465023498b",
-      "Harmonia.Distributed.Information.Knows.factive": "768e91761408f43ff4552a75d545e6e5",
-      "Harmonia.Distributed.Information.Refines": "e25b60435ebc0e6f9a5af27eeb5340a9",
-      "Harmonia.Distributed.Information.Refines.knows": "b3b4db3240f6079411bba7bc22d1ffd3",
-      "Harmonia.Distributed.Information.SameView": "12735c4b97d62d6189c669f558c6e524",
-      "Harmonia.Distributed.Information.agrees_iff_knows": "3b70b6180002a6814d6112708917d2c3",
-      "Harmonia.Distributed.Information.agrees_of_view": "b8c0aadddd1d59cd4a6733a4eed81f36",
-      "Harmonia.Distributed.Information.knows_precondition": "c4fbbe14ab5424b5de22ef1878969243",
-      "Harmonia.Distributed.Information.refines_iff_knows": "4de1c32fec890b3fe6cedd4a9bdf24e0",
-      "Harmonia.Distributed.Information.sameView_equivalence": "eedf2c22b15eab97600ea7afcdd1ef0c"
+    "Harmonia.Distributed.Information": {},
+    "Harmonia.Distributed.Mechanisms": {},
+    "Harmonia.Distributed.Mechanisms.Ballots": {},
+    "Harmonia.Distributed.Mechanisms.Commit": {},
+    "Harmonia.Distributed.Mechanisms.FIFO": {
+      "Harmonia.Distributed.FIFO.acceptedItems": "cc0c7c34aa1f6798c3ab5b1bc337a86e",
+      "Harmonia.Distributed.FIFO.deliveredItems": "cc0c7c34aa1f6798c3ab5b1bc337a86e",
+      "Harmonia.Distributed.FIFO.ideal_delivery_prefix": "e48321fe3daf347075273db2d3a3b604",
+      "Harmonia.Distributed.FIFO.queue_balance": "46eb2d13b31016bb6f932377fc175a80"
     },
+    "Harmonia.Distributed.Mechanisms.Fencing": {},
+    "Harmonia.Distributed.Mechanisms.Quorum": {},
+    "Harmonia.Distributed.Mechanisms.Service": {
+      "Harmonia.Distributed.Mechanisms.Implements": "710eada872586507c1eb99da80c55ac9",
+      "Harmonia.Distributed.Mechanisms.Implements.substitute": "35d946719cdf0159fffdbcf8e15c76e4"
+    },
+    "Harmonia.Distributed.Mechanisms.Tags": {},
     "Harmonia.Distributed.Membership": {
       "Harmonia.Distributed.Config": "29d0cb3e86b7ad4e3a40d73b061b432a",
       "Harmonia.Distributed.Config.checked": "bff47827ff49f5b6c92ecadd92351e13",
@@ -409,6 +695,46 @@
       "Harmonia.Distributed.Config.mk": "b0f004dd015e2a3ec6592034dde23eb2",
       "Harmonia.Distributed.Member": "d00a846ab66d3d6996694800e019fcc5",
       "Harmonia.Distributed.member_configured": "f39675363befb9afc146246262da24ab"
+    },
+    "Harmonia.Distributed.Models.Decision": {
+      "Harmonia.Models.decisionByStep": "4aa8835e1606c14fc184a399c3c4769b"
+    },
+    "Harmonia.Distributed.Models.RequestResponse": {
+      "Harmonia.Models.RequestResponse.Action": "5eab24c6e92e0832823e216c375e4e7b",
+      "Harmonia.Models.RequestResponse.Action.environment": "2383fdb248443fde1a51535ae739b0c2",
+      "Harmonia.Models.RequestResponse.Action.worker": "c64d59d65ef1f32fc61cf2e6cb4c0f06",
+      "Harmonia.Models.RequestResponse.Contract": "b97a2e21e65d4a83da132d3f140088ac",
+      "Harmonia.Models.RequestResponse.Contract.external": "9627d4461b4b7031f7bc08fc9e55b19c",
+      "Harmonia.Models.RequestResponse.Contract.initial": "72adc19bf5b84cb439f790961b4c5b18",
+      "Harmonia.Models.RequestResponse.Contract.mk": "6d77b081ad4273c7e7cfa0ac972c74d6",
+      "Harmonia.Models.RequestResponse.Contract.permit": "162e51d5eab159f48d386c8d9cc5082c",
+      "Harmonia.Models.RequestResponse.Contract.store": "df9db3c4eba67b1f1aaf5dec5a7703ab",
+      "Harmonia.Models.RequestResponse.Contract.view": "faccd80462c3d7d873fd1d98d385502c",
+      "Harmonia.Models.RequestResponse.compose": "97acac53b05214bff5dc30e187c5f79b",
+      "Harmonia.Models.RequestResponse.instDecidableEqAction": "301501ea4a1327e25a22deea28ae9808",
+      "Harmonia.Models.RequestResponse.permission_respects": "90ba1698d75ed8ffbf77aa25704a1f7b",
+      "Harmonia.Models.RequestResponse.roles": "ca50185c25b470e782150a14c1bf65a9"
+    },
+    "Harmonia.Distributed.Models.Rounds": {
+      "Harmonia.Models.Mask": "df65802a3f92a96a98401a855ef594ad",
+      "Harmonia.Models.Round": "edbf152b24807c1f48c8dadc2c51f646",
+      "Harmonia.Models.Round.Legal": "45ff9f9a7273ad7acbaa0d4f9b280684",
+      "Harmonia.Models.Round.Local": "3d9d53de1ed4e422886151458613712d",
+      "Harmonia.Models.Round.allowed": "40bf6bc14c2c6f59f547c9b6126cbbea",
+      "Harmonia.Models.Round.edge": "c620dd6f1b5c83b1b0a6fd8e9b7b0bf7",
+      "Harmonia.Models.Round.initial": "1a08ac83f5f3fd644818f75af399faec",
+      "Harmonia.Models.Round.mk": "d285bd64e979e6af00a32832daa199b8",
+      "Harmonia.Models.Round.next": "16c6e7af8b71e96ef8b22ac17e3f8257",
+      "Harmonia.Models.Round.project": "bedd6b249ed24647099292b80d5912cb",
+      "Harmonia.Models.Round.run": "5d940e7c1079d30dcb6991c1bb4064ca",
+      "Harmonia.Models.Round.send": "89f271fc332788a3dce41e777af43347",
+      "Harmonia.Models.Round.step_iff": "6454d447b968a0f6c8ca84960b3de16f",
+      "Harmonia.Models.Round.system": "0bbcf088666c32f2dada115fce03f52c",
+      "Harmonia.Models.Round.update": "c7f29e159f1f8a93c1d9de3432c2ff9b"
+    },
+    "Harmonia.Distributed.Models.Storage": {
+      "Harmonia.Models.RequestResponse.Separates": "c6c9ad7d2559abded5dee7e439ca3224",
+      "Harmonia.Models.RequestResponse.grant_eq_of_token": "d79ebc7430510c7ae3cbd52a684e570a"
     },
     "Harmonia.Distributed.Network": {
       "Harmonia.Distributed.Publish": "aac5f39db6c72e4239323df7aaf59f51",
@@ -609,6 +935,32 @@
       "Harmonia.Distributed.setNode_self": "0dd86447e9b692a2e8b5216f4ae1605b",
       "Harmonia.Distributed.system": "fd3d30ecea0219428230c6519d9a25c5"
     },
+    "Harmonia.Distributed.Semantics.Buffered": {
+      "Harmonia.Models.Buffered.Actor": "b62108f4d21c9c8d6993cab5342e14f1",
+      "Harmonia.Models.Buffered.Compatible": "65b63bdc93ee8bc66d4e7dfec68b1749",
+      "Harmonia.Models.Buffered.Joint": "c8f9ec1bb0445fd3102af66e61a10029",
+      "Harmonia.Models.Buffered.Joint.supported": "0fc362eb26132333a129ce276e861a9f",
+      "Harmonia.Models.Buffered.Medium": "280822b331b188b9e0e0aaea67ca6124",
+      "Harmonia.Models.Buffered.joint_iff_step": "86f0ede46279ead4bdc7044f2804ce5d",
+      "Harmonia.Models.Buffered.missing": "81a9bc598329d6ce3aba034db6b45923",
+      "Harmonia.Models.Buffered.project": "70d847096f4498f73539bab276a64f3e",
+      "Harmonia.Models.Buffered.reconstruct": "ed407d8c27283ee4230e9db91feb6e21"
+    },
+    "Harmonia.Distributed.Semantics.Rounds": {
+      "Harmonia.Models.Round.local_iff": "9743e2f055eec95f2ce6a93f73e40c52",
+      "Harmonia.Models.Round.rectangular_iff": "c9bc2dca5136cbf563479fb10320bf24",
+      "Harmonia.Models.Round.successors": "386deee802294e068a996b202de464a7",
+      "Harmonia.Models.Round.successors_iff_step": "bdb25e07b928705db05096d003fe0e02"
+    },
+    "Harmonia.Distributed.Theory": {},
+    "Harmonia.Distributed.Theory.CAP": {},
+    "Harmonia.Distributed.Theory.Consistency": {},
+    "Harmonia.Distributed.Theory.FLP": {},
+    "Harmonia.Distributed.Theory.Merging": {},
+    "Harmonia.Distributed.Theory.Solvability": {},
+    "Harmonia.Distributed.Theory.Tasks": {
+      "Harmonia.Distributed.Core.DecisionTask.Accepts.common_input": "23b2c3893a4e98aa041dc890ea7eb8d7"
+    },
     "Harmonia.Distributed.Timing": {
       "Harmonia.Distributed.Timing.Bounded": "bb4ff18ebf023318ecc05b9c21ac64e7",
       "Harmonia.Distributed.Timing.Diverges": "8f89b432d246e5115c9a2abf078b97cf",
@@ -755,24 +1107,35 @@
       "Harmonia.Foundation.Examples.simulation": "b7fbd75b224beb13f8a221a38e779d39"
     },
     "Harmonia.Models": {},
-    "Harmonia.Models.Buffered": {
-      "Harmonia.Models.Buffered.Actor": "b62108f4d21c9c8d6993cab5342e14f1",
-      "Harmonia.Models.Buffered.Compatible": "65b63bdc93ee8bc66d4e7dfec68b1749",
-      "Harmonia.Models.Buffered.Joint": "c8f9ec1bb0445fd3102af66e61a10029",
-      "Harmonia.Models.Buffered.Medium": "280822b331b188b9e0e0aaea67ca6124",
-      "Harmonia.Models.Buffered.joint_iff_step": "86f0ede46279ead4bdc7044f2804ce5d",
-      "Harmonia.Models.Buffered.missing": "81a9bc598329d6ce3aba034db6b45923",
-      "Harmonia.Models.Buffered.project": "70d847096f4498f73539bab276a64f3e",
-      "Harmonia.Models.Buffered.reconstruct": "ed407d8c27283ee4230e9db91feb6e21"
-    },
-    "Harmonia.Models.Cases": {
+    "Harmonia.Models.Buffered": {},
+    "Harmonia.Models.Cases": {},
+    "Harmonia.Models.Cases.FloodSet": {
       "Harmonia.Models.FloodSet.Three.Agree": "c1f9d7b80083eb8324949938b3a68e17",
       "Harmonia.Models.FloodSet.Three.deadlineClaim": "bd8650e20274930f6badef0008bd4559",
       "Harmonia.Models.FloodSet.Three.deadline_live": "03a7ea0044b7fc45007c7d1a57e7cc83",
+      "Harmonia.Models.FloodSet.Three.deadline_result": "1f83c3fdbf6b3fcf0d0c479b3e6e4db2",
       "Harmonia.Models.FloodSet.Three.deadline_safe": "3278a17dd01de7495109a65cc72e1bc9",
       "Harmonia.Models.FloodSet.Three.deadline_witness": "8ba3d0bc213c77cdc434cb97d8f06bb3",
       "Harmonia.Models.FloodSet.Three.earlyBad": "56f27718c1844ae75163f44b785689f8",
       "Harmonia.Models.FloodSet.Three.earlyClaim": "bd8650e20274930f6badef0008bd4559",
+      "Harmonia.Models.FloodSet.Three.early_witness": "877e3ed2533a989b6b368fab7a7e9cd4"
+    },
+    "Harmonia.Models.Cases.FloodSet.Solvability": {
+      "Harmonia.Models.FloodSet.Three.boundedProblem": "59063b0dfd90c29d5d407abf20dc8338",
+      "Harmonia.Models.FloodSet.Three.bounded_coverage": "75d72f6facce036aaf3dbe2d3b665e47",
+      "Harmonia.Models.FloodSet.Three.bounded_in_scope": "de37f8500dcc209d77dc7c01abd447d9",
+      "Harmonia.Models.FloodSet.Three.bounded_realizable": "75065013f252af100651557a7c6ed7b7",
+      "Harmonia.Models.FloodSet.Three.bounded_solves": "87f714f313f4022ce67103b16fd9b39f",
+      "Harmonia.Models.FloodSet.Three.bounded_verdict": "130d600faca7481e5ef5a5b78b142853",
+      "Harmonia.Models.FloodSet.Three.deadlineDecision": "6a5aba7644d700fc84461a3a3739876e",
+      "Harmonia.Models.FloodSet.Three.deadlineProblem": "bbe36a3bea2f33a56aa6960a7f10a215",
+      "Harmonia.Models.FloodSet.Three.deadline_answers": "48aa0f30530ece0b3aae6b8fed9fbcb0",
+      "Harmonia.Models.FloodSet.Three.deadline_realizable": "7d5473d53c2c1d30202752d32b986587",
+      "Harmonia.Models.FloodSet.Three.deadline_solves": "1eaf016bdb08dbcf18fa0cc9254a7c8f",
+      "Harmonia.Models.FloodSet.Three.earlyProblem": "bbe36a3bea2f33a56aa6960a7f10a215",
+      "Harmonia.Models.FloodSet.Three.early_impossible": "74e042d0e25b861a947b811117c57c18"
+    },
+    "Harmonia.Models.Cases.Lease": {
       "Harmonia.Models.Lease.Call": "b5d506baa7909b76150952df2fad1748",
       "Harmonia.Models.Lease.Current": "7e4438d56eb58e2a2070197461d2bee2",
       "Harmonia.Models.Lease.Normal": "22956d8d37ee1fc2dec2939a70a0a4d9",
@@ -788,172 +1151,23 @@
       "Harmonia.Models.Lease.strict_live": "5c38f59c2bb8cf1ca4fd8d8badb82f02",
       "Harmonia.Models.Lease.strict_safe": "05fbb4070224a1306d516bc478d96d95",
       "Harmonia.Models.Lease.strict_useful": "009a0822155e8921eaa8e9f603e93e32",
-      "Harmonia.Models.Lease.writeClaim": "dbe5130e6aa4eb7045806be9a376b30f"
+      "Harmonia.Models.Lease.writeClaim": "dbe5130e6aa4eb7045806be9a376b30f",
+      "Harmonia.Models.Lease.writeTask": "61e758de50d387abea4a964f696af801"
     },
-    "Harmonia.Models.Problem": {
-      "Harmonia.Models.Candidate": "4f4c132a0ff0cd2a82b0286817fbf0c6",
-      "Harmonia.Models.Candidate.algorithm": "d7e1e512f1a8abc53d627636270db15c",
-      "Harmonia.Models.Candidate.compatible": "0c99c91f6052a622f4485ae7ead9ec54",
-      "Harmonia.Models.Candidate.mk": "0f264971fdaa94090400cef4270338f8",
-      "Harmonia.Models.Claim": "75fed8dc1571115a2dabe3842b984391",
-      "Harmonia.Models.Claim.Admits": "9046391cfba74deb227da5ab421fb1a1",
-      "Harmonia.Models.Claim.Counterexample": "10871e6a8f57fa79fc2f6d90a6339658",
-      "Harmonia.Models.Claim.Counterexample.refute": "2fd192daebc195acc7ed1323b2d92b1d",
-      "Harmonia.Models.Claim.Holds": "10871e6a8f57fa79fc2f6d90a6339658",
-      "Harmonia.Models.Claim.Holds.strengthen": "d3b277247c669e3542217dfb0abdac30",
-      "Harmonia.Models.Claim.Holds.weaken": "ce625a3f0b0d8cc5f4357f3e67d2d1b9",
-      "Harmonia.Models.Claim.Nonvacuous": "10871e6a8f57fa79fc2f6d90a6339658",
-      "Harmonia.Models.Claim.Serves": "72aace9c117d54296f553e0ea318fe52",
-      "Harmonia.Models.Claim.assumption": "111af264a490f05ff3f93403e8275d70",
-      "Harmonia.Models.Claim.candidate": "14f84e247979555117dd9452315a4b5d",
-      "Harmonia.Models.Claim.goal": "20321910e9df9b9bcbd3454a5972f661",
-      "Harmonia.Models.Claim.mk": "879851d6073891fc9ddd5e69a2d024cf",
-      "Harmonia.Models.History": "337449b4eb842c22cbc3814ba1edb2a4",
-      "Harmonia.Models.History.Always": "2262b7f9a3aae3087c8120662085954f",
-      "Harmonia.Models.History.Every": "d7e0491e3b9f367bf8436106902e7b77",
-      "Harmonia.Models.History.Every.mono": "72486d8779e2162bf17ba6d835577f7c",
-      "Harmonia.Models.History.Terminal": "2262b7f9a3aae3087c8120662085954f",
-      "Harmonia.Models.History.Valid": "15d00e2081a8fbba35766ef24cae820e",
-      "Harmonia.Models.History.cons": "6ee1f2dc5c18199b9a1c767294333748",
-      "Harmonia.Models.History.execution": "2e49eaf87a44ab6abadde8b3118e61d4",
-      "Harmonia.Models.History.first": "c4ac41d6351ced7ee7d7a977b124d165",
-      "Harmonia.Models.History.labels": "24c8328a437d90d0543772988220afe7",
-      "Harmonia.Models.History.last": "c4ac41d6351ced7ee7d7a977b124d165",
-      "Harmonia.Models.History.nil": "f1681c0ab12c70c52c0577fd1ed50e95",
-      "Harmonia.Models.Model": "5322be2e5cfb7987ff40e38d8aa757f0",
-      "Harmonia.Models.Model.allowed": "93bf09f4f6d366008c6b0a2290411cfe",
-      "Harmonia.Models.Model.build": "b6bbb831e0aec679ec40175d8b6464ab",
-      "Harmonia.Models.Model.compatible": "31c88a5c1b2f6d4641c6b7f72a3ab075",
-      "Harmonia.Models.Model.mk": "2a44a3e0c70deca76a95a60506a48706",
-      "Harmonia.Models.Predicate": "73ab2432af174cb3ecc9ee3c3ac65631",
-      "Harmonia.Models.built": "c1e2f04bb32150492d2e4fdb8031a0c4",
-      "Harmonia.Models.direct": "9268518906d71147d51578b537b62571",
-      "Harmonia.Models.direct_iff": "e4eff9be7a55e06c46cba228b99d9d23"
+    "Harmonia.Models.Cases.Lease.Solvability": {
+      "Harmonia.Models.Lease.cached_counterexample": "f14eecf52165540137cc6b40fdb33b67",
+      "Harmonia.Models.Lease.cached_impossible": "259cb7cca2bbf82d7a2ede48f48ada57",
+      "Harmonia.Models.Lease.cached_replay": "891f67d32fb7f6338646a23bf4d6a811",
+      "Harmonia.Models.Lease.normal_permissions": "7cab6b2dc666d32d1cb718b1cefbcf87",
+      "Harmonia.Models.Lease.normal_service_iff": "e042cdf78e195656ec97d35d85eeb382",
+      "Harmonia.Models.Lease.problem": "764416fdb9ae0a1c911a47a99ab436de",
+      "Harmonia.Models.Lease.problem_in_scope": "12b91d0ce279f11d5449c87e5797e3cb",
+      "Harmonia.Models.Lease.strict_realizable": "4201804aae697f875aa98d09114a4b56",
+      "Harmonia.Models.Lease.strict_solves": "b331f80205b6d20da3182ff01539012a"
     },
-    "Harmonia.Models.RequestResponse": {
-      "Harmonia.Models.Lease.Grant": "ae20f2fd6f0201df6acd2282c326ddae",
-      "Harmonia.Models.Lease.Grant.first": "4ad06ef446452a8c895c8a44854ba9f1",
-      "Harmonia.Models.Lease.Grant.second": "95571d67907a918e6fd51e76eed2c5af",
-      "Harmonia.Models.Lease.Policy": "0d0b71781c0a0902d2e8d611fdcffc32",
-      "Harmonia.Models.Lease.Policy.cached": "db1a703ce3d15eb1c42746d7a11a45f7",
-      "Harmonia.Models.Lease.Policy.strict": "5ba6b3134e456cf1c07a8907ce4d2623",
-      "Harmonia.Models.Lease.Policy.token": "1ea334a421d6936c6acdda6be2f56327",
-      "Harmonia.Models.Lease.Reply": "34eb15e1f17862e6a22323cbf5831686",
-      "Harmonia.Models.Lease.Reply.accepted": "bedbe0fecff54f6f8e7c18b4e468ec2f",
-      "Harmonia.Models.Lease.Reply.observed": "942cf3eb8b04469ef03aac1c597e9427",
-      "Harmonia.Models.Lease.Reply.refused": "33c0928ba5d95d05029b5c2056e493a9",
-      "Harmonia.Models.Lease.Reply.transferred": "e696262094a51c3da90b117acf105f5f",
-      "Harmonia.Models.Lease.Request": "6add27c8fe4cbe4c033da974de1d74a8",
-      "Harmonia.Models.Lease.Request.commit": "16c73883af22a83c67c3035ad6b4fa9e",
-      "Harmonia.Models.Lease.Request.read": "849c8560ae5e067bb88664cb94c24e5e",
-      "Harmonia.Models.Lease.State": "5d0a35b1ae09a76d4fd9b17a0f7528f5",
-      "Harmonia.Models.Lease.State.cached": "be8b79aba25296945aff2b1662b68a24",
-      "Harmonia.Models.Lease.State.current": "9bba5bd96676ed89cf278ec1dbfdfadc",
-      "Harmonia.Models.Lease.State.mk": "ac8e0cd705ed6d71b6a1d9c540b8163b",
-      "Harmonia.Models.Lease.State.written": "a4d56e5fdf4d539a0cb68307fa18d9be",
-      "Harmonia.Models.Lease.cached_legal": "bf362ec9ec726a4ca0f654675a08c5d2",
-      "Harmonia.Models.Lease.cached_success": "c80f7e777d3b4c012b8e7d740843a054",
-      "Harmonia.Models.Lease.check": "5a69369b6969e7da5f13366b8f53e2d9",
-      "Harmonia.Models.Lease.check_of_success": "02da88eecb9c08317c50079aaedfd800",
-      "Harmonia.Models.Lease.committed": "6d6b403509bc74ec0efe6835844ed0d5",
-      "Harmonia.Models.Lease.contract": "be0c1be11b9ea524f826c11b6ba30459",
-      "Harmonia.Models.Lease.current_of_success": "ea80ee2df0f6743c2f5abf3a275cd63b",
-      "Harmonia.Models.Lease.current_of_token_success": "474cfdedce8c4b8624e8e2217a4692e3",
-      "Harmonia.Models.Lease.fresh_success": "370fa4e9255a59f06295ec105886b6d0",
-      "Harmonia.Models.Lease.handoff": "9f089b2c28476b2bcf877e1d0a6228d5",
-      "Harmonia.Models.Lease.instDecidableEqGrant": "441b5e8b5c809b7cfb06942c92a37cd8",
-      "Harmonia.Models.Lease.instDecidableEqReply": "6fa4bc0210f870dcebb3dee975f1fd0f",
-      "Harmonia.Models.Lease.instDecidableEqRequest": "91f28ebdc6797a6df55928a4e8a0ec42",
-      "Harmonia.Models.Lease.late": "6d6b403509bc74ec0efe6835844ed0d5",
-      "Harmonia.Models.Lease.late_refusal": "2648489e93ccc1cc1891112ecb47592c",
-      "Harmonia.Models.Lease.normal_success": "e296b9a6cfedbe366d3995980759e8ec",
-      "Harmonia.Models.Lease.permit": "5ae0a61a508bf7986d6ea09e606f1ac8",
-      "Harmonia.Models.Lease.race": "73a86643a428ec88a9e2f035caa7bc83",
-      "Harmonia.Models.Lease.read_first": "71f1aa14652306c64b9188b451619109",
-      "Harmonia.Models.Lease.ready": "6d6b403509bc74ec0efe6835844ed0d5",
-      "Harmonia.Models.Lease.refusal_legal": "897000a39c7431ce1a10cd4ddef03666",
-      "Harmonia.Models.Lease.service": "1de31d8d69a99b255616e1d47a893186",
-      "Harmonia.Models.Lease.spec": "c55a1021ae6af419f8220a88d1882ef9",
-      "Harmonia.Models.Lease.start": "6d6b403509bc74ec0efe6835844ed0d5",
-      "Harmonia.Models.Lease.store": "5f6c4b03935617f36944bf5f99dc909d",
-      "Harmonia.Models.Lease.strict_impossible": "5350ff26f3f6f7bb2a86115f36f6dedf",
-      "Harmonia.Models.Lease.token_reuse": "fbe7c996147c36004afd0d298ec3308a",
-      "Harmonia.Models.RequestResponse.Action": "5eab24c6e92e0832823e216c375e4e7b",
-      "Harmonia.Models.RequestResponse.Action.environment": "2383fdb248443fde1a51535ae739b0c2",
-      "Harmonia.Models.RequestResponse.Action.worker": "c64d59d65ef1f32fc61cf2e6cb4c0f06",
-      "Harmonia.Models.RequestResponse.Contract": "b97a2e21e65d4a83da132d3f140088ac",
-      "Harmonia.Models.RequestResponse.Contract.external": "9627d4461b4b7031f7bc08fc9e55b19c",
-      "Harmonia.Models.RequestResponse.Contract.initial": "72adc19bf5b84cb439f790961b4c5b18",
-      "Harmonia.Models.RequestResponse.Contract.mk": "6d77b081ad4273c7e7cfa0ac972c74d6",
-      "Harmonia.Models.RequestResponse.Contract.permit": "162e51d5eab159f48d386c8d9cc5082c",
-      "Harmonia.Models.RequestResponse.Contract.store": "df9db3c4eba67b1f1aaf5dec5a7703ab",
-      "Harmonia.Models.RequestResponse.Contract.view": "faccd80462c3d7d873fd1d98d385502c",
-      "Harmonia.Models.RequestResponse.Separates": "c6c9ad7d2559abded5dee7e439ca3224",
-      "Harmonia.Models.RequestResponse.compose": "97acac53b05214bff5dc30e187c5f79b",
-      "Harmonia.Models.RequestResponse.grant_eq_of_token": "d79ebc7430510c7ae3cbd52a684e570a",
-      "Harmonia.Models.RequestResponse.instDecidableEqAction": "301501ea4a1327e25a22deea28ae9808",
-      "Harmonia.Models.RequestResponse.permission_respects": "90ba1698d75ed8ffbf77aa25704a1f7b",
-      "Harmonia.Models.RequestResponse.roles": "ca50185c25b470e782150a14c1bf65a9"
-    },
-    "Harmonia.Models.Rounds": {
-      "Harmonia.Models.FloodSet.Action": "cac4bf1748ae6b19e4265a879639b195",
-      "Harmonia.Models.FloodSet.Allowed": "351b96b9deff807ac34aa1cea34b9abf",
-      "Harmonia.Models.FloodSet.Cell": "f4ae6aeb52cee4662adcde5f046b7a4b",
-      "Harmonia.Models.FloodSet.Cell.mk": "ca96db3af4837d71c44031dbc5d34de8",
-      "Harmonia.Models.FloodSet.Cell.stopped": "2a36e40948574656f32805ca65c5ab14",
-      "Harmonia.Models.FloodSet.Cell.view": "d23c00c9c2506f010844dd08e2a7d59c",
-      "Harmonia.Models.FloodSet.Crash": "cac4bf1748ae6b19e4265a879639b195",
-      "Harmonia.Models.FloodSet.State": "0f67c2cd6018ce1b95c58236a7d30916",
-      "Harmonia.Models.FloodSet.Three.after": "95eddcfffa81a4c83c9f0a32f02c7d73",
-      "Harmonia.Models.FloodSet.Three.classify": "c77f9eb7ede3f4e9cb00c9ac2b130645",
-      "Harmonia.Models.FloodSet.Three.crash": "2c6266bb9111be0f18e0a8073b667784",
-      "Harmonia.Models.FloodSet.Three.disagree": "a7324dda9d09fb2bb4b0170f3489a097",
-      "Harmonia.Models.FloodSet.Three.disagreement": "f47180d1584dd2937c3bf01ac5fbae2e",
-      "Harmonia.Models.FloodSet.Three.disagreement_mass": "34ed0f310e21f151e820ffe65f3f8f7b",
-      "Harmonia.Models.FloodSet.Three.draws": "4e328a477650531a2617f821258b49f2",
-      "Harmonia.Models.FloodSet.Three.early_iff": "ca44f5b3642294b221967b57b8090adb",
-      "Harmonia.Models.FloodSet.Three.first": "0279b09cf852af72835450fd67b85399",
-      "Harmonia.Models.FloodSet.Three.first_legal": "402ea78777c3395d05c6bb4685ca344a",
-      "Harmonia.Models.FloodSet.Three.grouped_equal": "388e12d00c3807a8015a1f6968e6771f",
-      "Harmonia.Models.FloodSet.Three.grouped_legal": "41389aaba6e4c2745dea960afe765d33",
-      "Harmonia.Models.FloodSet.Three.input": "3519ac134cb26ea601b502784e50c77c",
-      "Harmonia.Models.FloodSet.Three.later": "ee5a9f74fa3cda4e7b05e2eddc63c549",
-      "Harmonia.Models.FloodSet.Three.marginals": "16dfadfd6a81784418eb4ac0c327798d",
-      "Harmonia.Models.FloodSet.Three.model": "88b63ae3b0d850393dab364a6e8b8025",
-      "Harmonia.Models.FloodSet.Three.no_grouped_replay": "25e77b1529babcf4274e36c363785056",
-      "Harmonia.Models.FloodSet.Three.protocol": "1b414a3d3cfa3effd2422dd9322a061e",
-      "Harmonia.Models.FloodSet.Three.repaired": "ee92bf0ee9ce6f812f075d6bbb0a08f8",
-      "Harmonia.Models.FloodSet.Three.same_local": "ca384229afbd1cfb1e491cac816f3898",
-      "Harmonia.Models.FloodSet.Three.schedule": "c662c60f804f614aa623da15ce65ac03",
-      "Harmonia.Models.FloodSet.Three.second_legal": "7d0b5a14ee28ae46491a85768cde3656",
-      "Harmonia.Models.FloodSet.Three.start": "d7fbadde277309dae42365c7ffc92521",
-      "Harmonia.Models.FloodSet.Three.support": "2146749a623e7e31e17404529e57ab0b",
-      "Harmonia.Models.FloodSet.Three.verdict": "2ff531c53544bc0a04f903ce35a59a8b",
-      "Harmonia.Models.FloodSet.decision": "ac560db5f82a3f1ce1d25430ff88ebc6",
-      "Harmonia.Models.FloodSet.failures": "ffc1a42b6ddae99ac5d8050610e2b89d",
-      "Harmonia.Models.FloodSet.initial": "6d50bc491fdc07cd89d7d4bec2c20294",
-      "Harmonia.Models.FloodSet.instDecidableAllowed": "e5874475458cdc37ab36dd20df805d79",
-      "Harmonia.Models.FloodSet.instDecidableEqCell": "03de896e7fee574904dec2a7a9d8c6db",
-      "Harmonia.Models.FloodSet.minimum": "2e512493d7460191870a516b91d3b71d",
-      "Harmonia.Models.FloodSet.receive": "88112632b4c3b14cb360a001ad2c25c8",
-      "Harmonia.Models.FloodSet.rounds": "3bd43b60a69744da4b63ae969c6b8918",
-      "Harmonia.Models.FloodSet.singleton": "e401afa473cb5241e0e0fdf0e646e367",
-      "Harmonia.Models.Mask": "df65802a3f92a96a98401a855ef594ad",
-      "Harmonia.Models.Round": "edbf152b24807c1f48c8dadc2c51f646",
-      "Harmonia.Models.Round.Legal": "45ff9f9a7273ad7acbaa0d4f9b280684",
-      "Harmonia.Models.Round.Local": "3d9d53de1ed4e422886151458613712d",
-      "Harmonia.Models.Round.allowed": "40bf6bc14c2c6f59f547c9b6126cbbea",
-      "Harmonia.Models.Round.edge": "c620dd6f1b5c83b1b0a6fd8e9b7b0bf7",
-      "Harmonia.Models.Round.initial": "1a08ac83f5f3fd644818f75af399faec",
-      "Harmonia.Models.Round.mk": "d285bd64e979e6af00a32832daa199b8",
-      "Harmonia.Models.Round.next": "16c6e7af8b71e96ef8b22ac17e3f8257",
-      "Harmonia.Models.Round.project": "bedd6b249ed24647099292b80d5912cb",
-      "Harmonia.Models.Round.run": "5d940e7c1079d30dcb6991c1bb4064ca",
-      "Harmonia.Models.Round.send": "89f271fc332788a3dce41e777af43347",
-      "Harmonia.Models.Round.step_iff": "6454d447b968a0f6c8ca84960b3de16f",
-      "Harmonia.Models.Round.system": "0bbcf088666c32f2dada115fce03f52c",
-      "Harmonia.Models.Round.update": "c7f29e159f1f8a93c1d9de3432c2ff9b"
-    },
+    "Harmonia.Models.Problem": {},
+    "Harmonia.Models.RequestResponse": {},
+    "Harmonia.Models.Rounds": {},
     "Harmonia.Theorems.CAP": {
       "Harmonia.CAP.Available": "20d0f96ea56e24944b69c630f720111f",
       "Harmonia.CAP.FiniteAvailable": "f6b70bfe948ef8ae704c81324c4e5557",
@@ -1293,18 +1507,22 @@
       "Harmonia.Causal.Vector.merge": "84762769a1c73a166aad03a6b6b5c456"
     },
     "Harmonia.Verification": {},
-    "Harmonia.Verification.Evidence": {
+    "Harmonia.Verification.Evidence": {},
+    "Harmonia.Verification.FloodReplay": {},
+    "Harmonia.Verification.FloodSet.Evidence": {
       "Harmonia.Verification.earlyCounterexample": "37ad4dbb8c906df290e7c43f0f869c6f",
-      "Harmonia.Verification.earlyRoute": "bb6d7142d7de23b8f74511cc0e4548fa",
-      "Harmonia.Verification.leaseCounterexample": "ea0177d1d4ea3794cac30ee526e9faf3",
-      "Harmonia.Verification.leaseReplay": "f0b6f2a8ca125da181c5aacc8974c6fb",
-      "Harmonia.Verification.leaseReplay_spec": "ba891ee4646af524f57c44fcfcdec5cb"
+      "Harmonia.Verification.earlyRoute": "bb6d7142d7de23b8f74511cc0e4548fa"
     },
-    "Harmonia.Verification.FloodReplay": {
+    "Harmonia.Verification.FloodSet.Replay": {
       "Harmonia.Verification.MinimumWitness": "4371d5ca7c8af6e3c98d1ce29428eb32",
       "Harmonia.Verification.checkMinimum": "34237c199181f7eef4d8e0ec2f8ae6a0",
       "Harmonia.Verification.minimumReplay": "998b6d510a2f78f4ff412871cda8a580",
       "Harmonia.Verification.projectedCounterexample": "35f8b987b05f29d093edf36f309d47e9"
+    },
+    "Harmonia.Verification.Lease.Evidence": {
+      "Harmonia.Verification.leaseCounterexample": "ea0177d1d4ea3794cac30ee526e9faf3",
+      "Harmonia.Verification.leaseReplay": "f0b6f2a8ca125da181c5aacc8974c6fb",
+      "Harmonia.Verification.leaseReplay_spec": "ba891ee4646af524f57c44fcfcdec5cb"
     },
     "Harmonia.Verification.Replay": {
       "Harmonia.Verification.Evidence": "9b1156886aa4d035628d95a425f99228",
@@ -1331,23 +1549,20 @@
     },
     "Harmonia.Verification.Safety": {
       "Harmonia.Verification.Covers": "a3c39502600241fe6476dd402dcbbd48",
-      "Harmonia.Verification.EdgeSafe": "187d676348f816b67e27e6c9d9a2d36e",
       "Harmonia.Verification.Enumeration": "44ac0e7bdbc08ca611049ddd2b9b7cad",
       "Harmonia.Verification.Enumeration.initial_iff": "3a6007449b443c6bcc5a289fab19bb47",
       "Harmonia.Verification.Enumeration.initials": "08b6236767807f657e205c9e9778938c",
       "Harmonia.Verification.Enumeration.mk": "62398fab3d1d811d92b69dc9b6bacfed",
       "Harmonia.Verification.Enumeration.outgoing": "bcb0307cee941285f6bdafd8a801d0b4",
       "Harmonia.Verification.Enumeration.step_iff": "6049964b4e7458cc659b8c30f2050747",
-      "Harmonia.Verification.StateSafe": "ffb0e41593e292f43c4341e7558bcd1c",
-      "Harmonia.Verification.always_of_safe": "0929ae535fb7bece17dab6b5bc90aa88",
       "Harmonia.Verification.certificate": "d655ea951025b605b4c14a85d3110e7a",
       "Harmonia.Verification.certificate_sound": "b9c6336bd4450794c1fc7b341c0d3194",
-      "Harmonia.Verification.every_of_safe": "1ded73b0dcb8ea5cdf4ceb8de45dce70",
       "Harmonia.Verification.transport_bad": "8f18b54235943c291ebf120eee54e55a",
       "Harmonia.Verification.transport_safe": "b8b6c857ee961a47d9de7d6e70d2721e"
     },
     "Harmonia.VerifiedProtocols": {},
-    "Harmonia.VerifiedProtocols.BFTQuorumCommit": {
+    "Harmonia.VerifiedProtocols.BFTQuorumCommit": {},
+    "Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit": {
       "Harmonia.VerifiedProtocols.BFTQuorumCommit.BFTCertified": "31e28a5027e597f6dbcfc4d5e63dab37",
       "Harmonia.VerifiedProtocols.BFTQuorumCommit.BFTCmd": "e9a2e75d3b4aebf6e0a0bc6ba5428aa0",
       "Harmonia.VerifiedProtocols.BFTQuorumCommit.BFTCmd.byzantineEquivocate": "d4d256106e6ab10af67cadb43eda38c4",
@@ -1415,7 +1630,7 @@
       "Harmonia.VerifiedProtocols.BFTQuorumCommit.sim_commit_update": "48c9d7d487787753c02a4f2b683495f2",
       "Harmonia.VerifiedProtocols.BFTQuorumCommit.sys": "b76eb05dedcb73db17fdca66d7b66937"
     },
-    "Harmonia.VerifiedProtocols.QuorumLease": {
+    "Harmonia.VerifiedProtocols.Implementation.QuorumLease": {
       "Harmonia.VerifiedProtocols.QuorumLease.Certified": "10729b402657ce82846138eb4615540e",
       "Harmonia.VerifiedProtocols.QuorumLease.DurableExtends": "03d7197927248c9fb4556be872707847",
       "Harmonia.VerifiedProtocols.QuorumLease.HasQuorumLease": "b7c469bfadfd1f2a94017844d8f2275c",
@@ -1486,7 +1701,7 @@
       "Harmonia.VerifiedProtocols.QuorumLease.sim_commit_update": "58d936432fc07f41532cb2aaffd163a5",
       "Harmonia.VerifiedProtocols.QuorumLease.sys": "d647bcd56d6f128bf1e3d727e6efd486"
     },
-    "Harmonia.VerifiedProtocols.TwoPhaseCommit": {
+    "Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit": {
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.CommitCertified": "0ece5da38626ab963cb46f0efbc6c802",
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.DurableExtends": "e6b9cb78f5ebd1725d4e2b6fb59f35cc",
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.IsAllMembers": "4c5c9cf00f7bc277b3cf31679ebbb687",
@@ -1563,7 +1778,9 @@
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.twoPC_prepared_no_abort_without_coord": "a3c3920b6a16932504986fa65f8c477b",
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.twoPC_refines_spec": "bd970305e508eb9c2eaa0c026c75033c",
       "Harmonia.VerifiedProtocols.TwoPhaseCommit.twoPC_safety_via_refinement": "9e909bdd388d7952adce327c61faa92d"
-    }
+    },
+    "Harmonia.VerifiedProtocols.QuorumLease": {},
+    "Harmonia.VerifiedProtocols.TwoPhaseCommit": {}
   },
   "exports": {
     "Harmonia": [
@@ -1583,22 +1800,95 @@
       "Harmonia.Theorems.VectorClock",
       "Harmonia.VerifiedProtocols"
     ],
+    "Harmonia.CS": [
+      "Harmonia.CS.Behavior",
+      "Harmonia.CS.Control",
+      "Harmonia.CS.Dynamics",
+      "Harmonia.CS.Execution",
+      "Harmonia.CS.IOA",
+      "Harmonia.CS.Information",
+      "Harmonia.CS.Interface",
+      "Harmonia.CS.Observation",
+      "Harmonia.CS.Occurrence",
+      "Harmonia.CS.Problem",
+      "Harmonia.CS.Projection",
+      "Harmonia.CS.Refinement",
+      "Harmonia.CS.Respects",
+      "Harmonia.CS.Solvability",
+      "Harmonia.CS.Specification"
+    ],
+    "Harmonia.CS.Behavior": [
+      "Harmonia.CS.Execution",
+      "Harmonia.CS.Projection"
+    ],
+    "Harmonia.CS.Control": [
+      "Harmonia.CS.Respects"
+    ],
+    "Harmonia.CS.Dynamics": [
+      "Harmonia.Core.TransitionSystem"
+    ],
+    "Harmonia.CS.Execution": [
+      "Harmonia.CS.Execution.History"
+    ],
+    "Harmonia.CS.Execution.History": [
+      "Harmonia.Core.Execution"
+    ],
+    "Harmonia.CS.IOA": [
+      "Harmonia.CS.Interface",
+      "Harmonia.Core.Execution"
+    ],
+    "Harmonia.CS.Information": [
+      "Harmonia.Core.Information"
+    ],
+    "Harmonia.CS.Interface": [
+      "Harmonia.Core.TransitionSystem"
+    ],
+    "Harmonia.CS.Observation": [
+      "Harmonia.CS.Information"
+    ],
+    "Harmonia.CS.Occurrence": [],
+    "Harmonia.CS.Problem": [
+      "Harmonia.CS.Execution.History",
+      "Harmonia.CS.Observation"
+    ],
+    "Harmonia.CS.Projection": [
+      "Harmonia.Core.Projection"
+    ],
+    "Harmonia.CS.Refinement": [
+      "Harmonia.Core.WeakSimulation"
+    ],
+    "Harmonia.CS.Respects": [
+      "Harmonia.Core.Information"
+    ],
+    "Harmonia.CS.Solvability": [
+      "Harmonia.CS.Problem"
+    ],
+    "Harmonia.CS.Specification": [
+      "Harmonia.CS.Execution.History",
+      "Harmonia.Core.Invariant"
+    ],
     "Harmonia.Composition": [
       "Harmonia.Composition.IOA",
       "Harmonia.Composition.Interface"
     ],
     "Harmonia.Composition.IOA": [
-      "Harmonia.Composition.Interface",
-      "Harmonia.Core.Execution"
+      "Harmonia.CS.IOA",
+      "Harmonia.Composition.Interface"
     ],
     "Harmonia.Composition.Interface": [
-      "Harmonia.Core.TransitionSystem",
-      "Harmonia.Distributed.Information",
+      "Harmonia.CS.Interface",
+      "Harmonia.CS.Respects",
+      "Harmonia.Composition.Network",
+      "Harmonia.Distributed.Information"
+    ],
+    "Harmonia.Composition.Network": [
+      "Harmonia.CS.Occurrence",
       "Harmonia.Distributed.Network"
     ],
     "Harmonia.Core.Execution": [
       "Harmonia.Core.TransitionSystem"
     ],
+    "Harmonia.Core.Information": [],
     "Harmonia.Core.Invariant": [
       "Harmonia.Core.Execution"
     ],
@@ -1629,16 +1919,90 @@
       "Harmonia.Distributed.Timing",
       "Harmonia.Distributed.Weak"
     ],
+    "Harmonia.Distributed.Algorithms": [
+      "Harmonia.Distributed.Algorithms.BFTQuorumCommit",
+      "Harmonia.Distributed.Algorithms.FIFO",
+      "Harmonia.Distributed.Algorithms.FloodSet.Draws",
+      "Harmonia.Distributed.Algorithms.Lease.History",
+      "Harmonia.Distributed.Algorithms.QuorumLease",
+      "Harmonia.Distributed.Algorithms.TwoPhaseCommit"
+    ],
+    "Harmonia.Distributed.Algorithms.BFTQuorumCommit": [
+      "Harmonia.Distributed.Theory.Tasks",
+      "Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit"
+    ],
+    "Harmonia.Distributed.Algorithms.FIFO": [
+      "Harmonia.Distributed.FIFO",
+      "Harmonia.Distributed.Mechanisms.FIFO"
+    ],
+    "Harmonia.Distributed.Algorithms.FloodSet": [
+      "Harmonia.Distributed.Models.Rounds"
+    ],
+    "Harmonia.Distributed.Algorithms.FloodSet.Draws": [
+      "Harmonia.Distributed.Algorithms.FloodSet.Three",
+      "Harmonia.Distributed.RandomProgress"
+    ],
+    "Harmonia.Distributed.Algorithms.FloodSet.Three": [
+      "Harmonia.CS.Respects",
+      "Harmonia.Distributed.Algorithms.FloodSet",
+      "Harmonia.Distributed.Semantics.Rounds"
+    ],
+    "Harmonia.Distributed.Algorithms.Lease": [
+      "Harmonia.Distributed.Models.RequestResponse",
+      "Harmonia.Distributed.Models.Storage"
+    ],
+    "Harmonia.Distributed.Algorithms.Lease.History": [
+      "Harmonia.Distributed.Algorithms.Lease",
+      "Harmonia.Distributed.History"
+    ],
+    "Harmonia.Distributed.Algorithms.QuorumLease": [
+      "Harmonia.Distributed.Theory.Tasks",
+      "Harmonia.VerifiedProtocols.Implementation.QuorumLease"
+    ],
+    "Harmonia.Distributed.Algorithms.TwoPhaseCommit": [
+      "Harmonia.Distributed.Theory.Tasks",
+      "Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit"
+    ],
     "Harmonia.Distributed.Ballots": [
       "Harmonia.Theorems.Quorum"
     ],
     "Harmonia.Distributed.CommitProgress": [],
     "Harmonia.Distributed.Coordination": [
-      "Harmonia.Distributed.Ballots",
+      "Harmonia.Distributed.Coordination.Commit",
+      "Harmonia.Distributed.Coordination.Fencing",
+      "Harmonia.Distributed.Coordination.Tags"
+    ],
+    "Harmonia.Distributed.Coordination.Commit": [
+      "Harmonia.Distributed.Ballots"
+    ],
+    "Harmonia.Distributed.Coordination.Fencing": [
       "Harmonia.Distributed.Semantics"
     ],
+    "Harmonia.Distributed.Coordination.Tags": [
+      "Harmonia.Distributed.Ballots"
+    ],
+    "Harmonia.Distributed.Core": [
+      "Harmonia.Distributed.Core.DecisionTask",
+      "Harmonia.Distributed.Core.Decisions",
+      "Harmonia.Distributed.Core.Joint",
+      "Harmonia.Distributed.Core.Participation"
+    ],
+    "Harmonia.Distributed.Core.DecisionTask": [],
+    "Harmonia.Distributed.Core.Decisions": [
+      "Harmonia.CS.Control"
+    ],
+    "Harmonia.Distributed.Core.Joint": [
+      "Harmonia.CS.Observation"
+    ],
+    "Harmonia.Distributed.Core.Participation": [
+      "Harmonia.CS.Occurrence"
+    ],
     "Harmonia.Distributed.FIFO": [
-      "Harmonia.Core.WeakSimulation"
+      "Harmonia.Core.WeakSimulation",
+      "Harmonia.Distributed.FIFO.Service"
+    ],
+    "Harmonia.Distributed.FIFO.Service": [
+      "Harmonia.Core.Projection"
     ],
     "Harmonia.Distributed.FIFOProgress": [
       "Harmonia.Distributed.FIFO"
@@ -1648,8 +2012,53 @@
     ],
     "Harmonia.Distributed.Grow": [],
     "Harmonia.Distributed.History": [],
-    "Harmonia.Distributed.Information": [],
+    "Harmonia.Distributed.Information": [
+      "Harmonia.Core.Information"
+    ],
+    "Harmonia.Distributed.Mechanisms": [
+      "Harmonia.Distributed.Mechanisms.Ballots",
+      "Harmonia.Distributed.Mechanisms.Commit",
+      "Harmonia.Distributed.Mechanisms.FIFO",
+      "Harmonia.Distributed.Mechanisms.Fencing",
+      "Harmonia.Distributed.Mechanisms.Quorum",
+      "Harmonia.Distributed.Mechanisms.Tags"
+    ],
+    "Harmonia.Distributed.Mechanisms.Ballots": [
+      "Harmonia.Distributed.Ballots"
+    ],
+    "Harmonia.Distributed.Mechanisms.Commit": [
+      "Harmonia.Distributed.Coordination.Commit"
+    ],
+    "Harmonia.Distributed.Mechanisms.FIFO": [
+      "Harmonia.Distributed.FIFO.Service",
+      "Harmonia.Distributed.Mechanisms.Service"
+    ],
+    "Harmonia.Distributed.Mechanisms.Fencing": [
+      "Harmonia.Distributed.Coordination.Fencing"
+    ],
+    "Harmonia.Distributed.Mechanisms.Quorum": [
+      "Harmonia.Theorems.Quorum"
+    ],
+    "Harmonia.Distributed.Mechanisms.Service": [
+      "Harmonia.Core.Projection"
+    ],
+    "Harmonia.Distributed.Mechanisms.Tags": [
+      "Harmonia.Distributed.Coordination.Tags"
+    ],
     "Harmonia.Distributed.Membership": [],
+    "Harmonia.Distributed.Models.Decision": [
+      "Harmonia.CS.Problem",
+      "Harmonia.Distributed.Core.DecisionTask"
+    ],
+    "Harmonia.Distributed.Models.RequestResponse": [
+      "Harmonia.CS.Interface",
+      "Harmonia.CS.Respects"
+    ],
+    "Harmonia.Distributed.Models.Rounds": [
+      "Harmonia.Core.TransitionSystem",
+      "Harmonia.Distributed.Core.Participation"
+    ],
+    "Harmonia.Distributed.Models.Storage": [],
     "Harmonia.Distributed.Network": [
       "Harmonia.Distributed.Protocol"
     ],
@@ -1667,6 +2076,40 @@
       "Harmonia.Core.Invariant",
       "Harmonia.Distributed.Network"
     ],
+    "Harmonia.Distributed.Semantics.Buffered": [
+      "Harmonia.Distributed.Core.Participation",
+      "Harmonia.Distributed.Properties"
+    ],
+    "Harmonia.Distributed.Semantics.Rounds": [
+      "Harmonia.Distributed.Core.Joint",
+      "Harmonia.Distributed.Models.Rounds"
+    ],
+    "Harmonia.Distributed.Theory": [
+      "Harmonia.Distributed.Theory.CAP",
+      "Harmonia.Distributed.Theory.Consistency",
+      "Harmonia.Distributed.Theory.FLP",
+      "Harmonia.Distributed.Theory.Merging",
+      "Harmonia.Distributed.Theory.Solvability",
+      "Harmonia.Distributed.Theory.Tasks"
+    ],
+    "Harmonia.Distributed.Theory.CAP": [
+      "Harmonia.Theorems.CAP"
+    ],
+    "Harmonia.Distributed.Theory.Consistency": [
+      "Harmonia.Distributed.Weak"
+    ],
+    "Harmonia.Distributed.Theory.FLP": [
+      "Harmonia.Theorems.FLPBounds"
+    ],
+    "Harmonia.Distributed.Theory.Merging": [
+      "Harmonia.Distributed.Grow"
+    ],
+    "Harmonia.Distributed.Theory.Solvability": [
+      "Harmonia.CS.Solvability"
+    ],
+    "Harmonia.Distributed.Theory.Tasks": [
+      "Harmonia.Distributed.Core.DecisionTask"
+    ],
     "Harmonia.Distributed.Timing": [],
     "Harmonia.Distributed.Weak": [
       "Harmonia.Distributed.Register"
@@ -1678,30 +2121,56 @@
       "Harmonia.Core.Refinement"
     ],
     "Harmonia.Models": [
+      "Harmonia.Distributed.Algorithms",
+      "Harmonia.Distributed.Core",
+      "Harmonia.Distributed.Mechanisms",
+      "Harmonia.Distributed.Models.Decision",
+      "Harmonia.Distributed.Theory",
       "Harmonia.Models.Buffered",
       "Harmonia.Models.Cases",
+      "Harmonia.Models.Cases.FloodSet.Solvability",
+      "Harmonia.Models.Cases.Lease.Solvability",
       "Harmonia.Models.Problem",
       "Harmonia.Models.RequestResponse",
       "Harmonia.Models.Rounds"
     ],
     "Harmonia.Models.Buffered": [
-      "Harmonia.Distributed.Semantics"
+      "Harmonia.Distributed.Semantics.Buffered"
     ],
     "Harmonia.Models.Cases": [
-      "Harmonia.Models.Problem",
+      "Harmonia.Models.Cases.FloodSet",
+      "Harmonia.Models.Cases.Lease",
       "Harmonia.Models.RequestResponse",
       "Harmonia.Models.Rounds"
     ],
+    "Harmonia.Models.Cases.FloodSet": [
+      "Harmonia.Distributed.Algorithms.FloodSet.Three",
+      "Harmonia.Distributed.Core.DecisionTask",
+      "Harmonia.Models.Problem"
+    ],
+    "Harmonia.Models.Cases.FloodSet.Solvability": [
+      "Harmonia.CS.Solvability",
+      "Harmonia.Distributed.Models.Decision",
+      "Harmonia.Models.Cases.FloodSet"
+    ],
+    "Harmonia.Models.Cases.Lease": [
+      "Harmonia.Distributed.Algorithms.Lease",
+      "Harmonia.Models.Problem"
+    ],
+    "Harmonia.Models.Cases.Lease.Solvability": [
+      "Harmonia.CS.Solvability",
+      "Harmonia.Models.Cases.Lease"
+    ],
     "Harmonia.Models.Problem": [
-      "Harmonia.Core.Execution"
+      "Harmonia.CS.Problem"
     ],
     "Harmonia.Models.RequestResponse": [
       "Harmonia.Composition.Interface",
-      "Harmonia.Distributed.History"
+      "Harmonia.Distributed.Algorithms.Lease.History"
     ],
     "Harmonia.Models.Rounds": [
       "Harmonia.Composition.Interface",
-      "Harmonia.Distributed.RandomProgress"
+      "Harmonia.Distributed.Algorithms.FloodSet.Draws"
     ],
     "Harmonia.Theorems.CAP": [
       "Harmonia.Core.Execution"
@@ -1741,15 +2210,29 @@
     ],
     "Harmonia.Verification.Evidence": [
       "Harmonia.Models.Cases",
-      "Harmonia.Verification.Replay"
+      "Harmonia.Verification.FloodSet.Evidence",
+      "Harmonia.Verification.Lease.Evidence"
     ],
     "Harmonia.Verification.FloodReplay": [
-      "Harmonia.Verification.Evidence"
+      "Harmonia.Verification.Evidence",
+      "Harmonia.Verification.FloodSet.Replay"
+    ],
+    "Harmonia.Verification.FloodSet.Evidence": [
+      "Harmonia.Models.Cases.FloodSet",
+      "Harmonia.Verification.Replay"
+    ],
+    "Harmonia.Verification.FloodSet.Replay": [
+      "Harmonia.Verification.FloodSet.Evidence"
+    ],
+    "Harmonia.Verification.Lease.Evidence": [
+      "Harmonia.Models.Cases.Lease",
+      "Harmonia.Verification.Replay"
     ],
     "Harmonia.Verification.Replay": [
       "Harmonia.Verification.Safety"
     ],
     "Harmonia.Verification.Safety": [
+      "Harmonia.CS.Specification",
       "Harmonia.Models.Problem"
     ],
     "Harmonia.VerifiedProtocols": [
@@ -1758,19 +2241,31 @@
       "Harmonia.VerifiedProtocols.TwoPhaseCommit"
     ],
     "Harmonia.VerifiedProtocols.BFTQuorumCommit": [
-      "Harmonia.Core.Refinement",
       "Harmonia.Distributed",
+      "Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit"
+    ],
+    "Harmonia.VerifiedProtocols.Implementation.BFTQuorumCommit": [
+      "Harmonia.Core.Refinement",
+      "Harmonia.Distributed.Properties",
+      "Harmonia.Theorems.Quorum"
+    ],
+    "Harmonia.VerifiedProtocols.Implementation.QuorumLease": [
+      "Harmonia.Core.Refinement",
+      "Harmonia.Distributed.Properties",
+      "Harmonia.Theorems.Quorum"
+    ],
+    "Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit": [
+      "Harmonia.Core.Refinement",
+      "Harmonia.Distributed.Properties",
       "Harmonia.Theorems.Quorum"
     ],
     "Harmonia.VerifiedProtocols.QuorumLease": [
-      "Harmonia.Core.Refinement",
       "Harmonia.Distributed",
-      "Harmonia.Theorems.Quorum"
+      "Harmonia.VerifiedProtocols.Implementation.QuorumLease"
     ],
     "Harmonia.VerifiedProtocols.TwoPhaseCommit": [
-      "Harmonia.Core.Refinement",
       "Harmonia.Distributed",
-      "Harmonia.Theorems.Quorum"
+      "Harmonia.VerifiedProtocols.Implementation.TwoPhaseCommit"
     ]
   }
 }

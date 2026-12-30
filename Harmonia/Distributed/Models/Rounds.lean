@@ -1,9 +1,9 @@
-import Harmonia.Core.TransitionSystem
+import Harmonia.CS.Dynamics.TransitionSystem
 import Harmonia.Distributed.Core.Participation
 
 namespace Harmonia.Models
 
-open Foundation Distributed.Core
+open CS Distributed.Core
 
 /-- Delivery bits are indexed by sender, then receiver. -/
 abbrev Mask (I : Type) := I → I → Bool

@@ -24,13 +24,12 @@ def theoremNames (env : Environment) (select : Name → Bool) : Array Name :=
     | _ => none).toArray.qsort (fun a b => a.toString < b.toString)
 
 /-- Select by source module too: changing a theorem's namespace cannot evade
-coverage. All new generic Core, examples and formal probe modules are included. -/
+coverage. All new generic CS, examples and formal probe modules are included. -/
 def foundationDeclaration (env : Environment) (n : Name) : Bool := Id.run do
-  if (`Harmonia.Foundation).isPrefixOf n then return true
+  if (`Harmonia.CS).isPrefixOf n then return true
   let some idx := env.getModuleIdxFor? n | return false
   let m := env.header.moduleNames[idx.toNat]!
-  return ((`Harmonia.Core).isPrefixOf m &&
-      !(#[`Harmonia.Core.Event, `Harmonia.Core.Network, `Harmonia.Core.SmallStep]).contains m) ||
+  return (`Harmonia.CS).isPrefixOf m ||
     m == `Harmonia.Examples.Foundation ||
     ((`HarmoniaTests).isPrefixOf m &&
       m != `HarmoniaTests.AuditPolicy && m != `HarmoniaTests.AuditRejection)

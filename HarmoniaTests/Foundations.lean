@@ -1,6 +1,6 @@
-import Harmonia.Core.Execution
-namespace Harmonia.Foundation.Tests
-open Harmonia.Foundation
+import Harmonia.CS.Execution.Finite
+namespace Harmonia.CS.Tests
+open Harmonia.CS
 
 def fork : TransitionSystem Nat Bool Nat where
   init s := s = 0
@@ -37,4 +37,4 @@ def fork : TransitionSystem Nat Bool Nat where
   intro h
   obtain ⟨_, _, hi, _⟩ := reachable_iff_execution.mp h
   exact hi
-end Harmonia.Foundation.Tests
+end Harmonia.CS.Tests

@@ -1,5 +1,5 @@
-import Harmonia.Core.Execution
-namespace Harmonia.Foundation
+import Harmonia.CS.Execution.Finite
+namespace Harmonia.CS
 
 /-- Erase hidden observations, retaining visible values in execution order. -/
 def projectedObservations (p : O → Option V) (xs : List (A × O)) : List V :=
@@ -32,4 +32,4 @@ theorem projectedObservations_some (xs : List (A × O)) :
 def VisibleTrace (T : TransitionSystem S A O) (p : O → Option V) (w : List V) : Prop :=
   ∃ s xs t, T.init s ∧ Execution T s xs t ∧ projectedObservations p xs = w
 
-end Harmonia.Foundation
+end Harmonia.CS

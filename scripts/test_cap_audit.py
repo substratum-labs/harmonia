@@ -15,7 +15,7 @@ class CAPAuditTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for name in (
             "lakefile.lean", "Harmonia/Theorems/CAP.lean",
-            "Harmonia/Core/TransitionSystem.lean", "Harmonia/Core/Execution.lean",
+            "Harmonia/CS/Dynamics/TransitionSystem.lean", "Harmonia/CS/Execution/Finite.lean",
             "HarmoniaTests/AuditPolicy.lean", "HarmoniaTests/CAPTest.lean",
             "HarmoniaTests/CAPAxiomAudit.lean", "HarmoniaTests/CAPRejection.lean",
         ):

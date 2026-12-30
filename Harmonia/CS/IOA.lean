@@ -1,11 +1,11 @@
 import Harmonia.CS.Interface
-import Harmonia.Core.Execution
+import Harmonia.CS.Execution.Finite
 
 /-! Open I/O automata with finite action schedules and synchronous shared actions. -/
 
 namespace Harmonia.Composition
 
-open Foundation
+open CS
 
 universe u v w x y
 

@@ -2,11 +2,13 @@
 
 import copy
 import os
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 import check_compatibility as gate
+from cs_migration import translate
 
 PROTOCOLS = ("QuorumLease", "TwoPhaseCommit", "BFTQuorumCommit")
 
@@ -67,6 +69,75 @@ class CompatibilityTest(unittest.TestCase):
                     return row, entry
         self.fail(f"missing test declaration {name}")
 
+    def test_full_baseline(self):
+        self.assertEqual(len(self.baseline["exports"]), 126)
+        self.assertEqual(sum(map(len, self.baseline["declarations"].values())), 1558)
+        self.assertEqual(len(self.baseline["choice"]), 8)
+        self.assertEqual(len(gate.closure(self.baseline["exports"], "Harmonia")), 49)
+
+    def test_collision(self):
+        data = gate.original()
+        data["declarations"]["Harmonia"]["Harmonia.CS.Execution"] = "collision"
+        with self.assertRaisesRegex(ValueError, "collision"):
+            translate(data)
+
+    def test_migrated_signature_drift(self):
+        for name in ("Harmonia.CS.Execution.cons", "Harmonia.CS.TransitionSystem.step",
+                     "Harmonia.CS.Information.SameView", "Harmonia.CS.Examples.counter"):
+            with self.subTest(name=name):
+                row, entry = self.remove(name)
+                row["signatures"].append([name, entry[1] + "changed"])
+                with self.assertRaisesRegex(ValueError, "changed signature"):
+                    self.check()
+                row["signatures"][-1] = entry
+
+    def test_importing_extensions_cannot_expand_historical_visibility(self):
+        for root, extra in (
+            ("Harmonia.Distributed.Theory", "Harmonia.Distributed.Theory.CausalCuts"),
+            ("Harmonia.Distributed.Theory", "Harmonia.Distributed.Theory.Reordering"),
+            ("Harmonia.Verification", "Harmonia.Verification.Transport"),
+        ):
+            with self.subTest(root=root, extra=extra):
+                rows = copy.deepcopy(self.reports)
+                rows[root]["imports"].append(extra)
+                rows[root]["exports"].append(extra)
+                with self.assertRaisesRegex(ValueError, "gained reexport"):
+                    gate.check(rows, self.sources, self.baseline)
+
+    def test_information_facades(self):
+        for module in ("Harmonia.CS.Information", "Harmonia.Distributed.Information"):
+            with self.subTest(module=module):
+                self.rows[module]["declarations"] += 1
+                with self.assertRaisesRegex(ValueError, "invalid information facade"):
+                    self.check()
+                self.rows[module]["declarations"] -= 1
+
+    def test_retired_aliases(self):
+        for prefix in ("Harmonia.Foundation", "Harmonia.Distributed.Information"):
+            with self.subTest(prefix=prefix):
+                entries = self.rows["Harmonia"]["signatures"]
+                entries.append([prefix + ".Alias", "type"])
+                with self.assertRaisesRegex(ValueError, "retired"):
+                    self.check()
+                entries.pop()
+
+    def test_choice_removal(self):
+        next(row for row in self.rows.values() if row["choice"])["choice"].pop()
+        with self.assertRaisesRegex(ValueError, "missing choice"):
+            self.check()
+
+    def test_default_extension(self):
+        helper = "Harmonia.Extension"
+        self.rows[helper] = dict(self.rows["Harmonia.CS.Occurrence"], name=helper)
+        self.rows["Harmonia"]["imports"].append(helper)
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            gate.inventory(self.rows, self.sources | {helper})
+
+    def test_foundation_leak(self):
+        self.rows["Harmonia.CS.Execution.Finite"]["imports"].append("Harmonia.CS.Information")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            self.check()
+
     def test_orphan_example(self):
         with tempfile.TemporaryDirectory(dir=gate.ROOT / ".lake") as directory:
             root = Path(directory)
@@ -90,17 +161,24 @@ class CompatibilityTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Composition.Interface lost reexport"):
             self.check()
 
-    def test_moved_and_extended(self):
-        # The network now lies in the closed import sets for fencing and protocols.
-        # Use an independent module for the legal move to a fresh source.
+    def test_default_move_to_new_module(self):
         old, entry = self.remove("Harmonia.Distributed.Timing.threshold")
+        self.rows[EXTRA] = dict(self.extra, choice=[], violations=[], signatures=[entry])
+        old["imports"].append(EXTRA)
+        old["exports"].append(EXTRA)
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            gate.check(self.rows, self.sources | {EXTRA}, self.baseline)
+
+    def test_moved_and_extended(self):
+        # A fresh implementation module is legal only outside the default closure.
+        old, entry = self.remove("Harmonia.Composition.allocate_permitted")
         self.rows[EXTRA] = dict(self.extra, choice=[], violations=[],
                                 signatures=[entry, *self.extra["signatures"]])
         old["imports"].append(EXTRA)
         old["exports"].append(EXTRA)
         gate.check(self.rows, self.sources | {EXTRA}, self.baseline)
         old["exports"].pop()
-        with self.assertRaisesRegex(ValueError, "lost reexport Harmonia.Distributed.Timing.threshold"):
+        with self.assertRaisesRegex(ValueError, "lost reexport Harmonia.Composition.allocate_permitted"):
             gate.check(self.rows, self.sources | {EXTRA}, self.baseline)
 
     def test_missing_declaration(self):
@@ -160,9 +238,9 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.CS.Occurrence", "Harmonia.Models.Problem"),
             ("Harmonia.CS.Respects", "Harmonia.Distributed.Information"),
             ("Harmonia.CS.Solvability", "Harmonia.CS.IOA"),
-            ("Harmonia.Core.Information", "Harmonia.Distributed.Network"),
+            ("Harmonia.CS.Information.Basic", "Harmonia.Distributed.Network"),
             ("Harmonia.Models.Problem", "Harmonia.Distributed.Network"),
-            ("Harmonia.Core.Execution", "Harmonia.Examples.Foundation"),
+            ("Harmonia.CS.Execution.Finite", "Harmonia.Examples.Foundation"),
             ("Harmonia.Verification.Replay", "Harmonia.Models.Cases"),
             ("Harmonia.Distributed", "Harmonia.Distributed.Models.Storage"),
             ("Harmonia.Distributed", "Harmonia.Distributed.Theory.Tasks"),
@@ -179,8 +257,8 @@ class CompatibilityTest(unittest.TestCase):
             ("Harmonia.Distributed.Algorithms.QuorumLease", "Harmonia.Distributed.Algorithms.TwoPhaseCommit"),
             ("Harmonia.Distributed.Algorithms.BFTQuorumCommit", "Harmonia.Verification.Replay"),
             ("Harmonia.Distributed.Algorithms.TwoPhaseCommit", "Harmonia.VerifiedProtocols.TwoPhaseCommit"),
-            ("Harmonia.Distributed.Core", "Harmonia.Core.TransitionSystem"),
-            ("Harmonia.Distributed.Core.DecisionTask", "Harmonia.Core.TransitionSystem"),
+            ("Harmonia.Distributed.Core", "Harmonia.CS.Dynamics.TransitionSystem"),
+            ("Harmonia.Distributed.Core.DecisionTask", "Harmonia.CS.Dynamics.TransitionSystem"),
             ("Harmonia.Distributed.Core.Joint", "Harmonia.Distributed.Network"),
             ("Harmonia.Distributed.Models.Decision", "Harmonia.Distributed.Algorithms.FloodSet"),
             ("Harmonia.Distributed.Models.Rounds", "Harmonia.Distributed.Algorithms.FloodSet"),
@@ -226,9 +304,9 @@ class CompatibilityTest(unittest.TestCase):
             gate.inventory(self.rows, self.sources | {helper})
 
     def test_foundation_imports_network(self):
-        self.rows["Harmonia.Core.WeakSimulation"]["imports"].append(
+        self.rows["Harmonia.CS.Simulation.Weak"]["imports"].append(
             "Harmonia.Distributed.Network")
-        with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.Core.WeakSimulation"):
+        with self.assertRaisesRegex(ValueError, "forbidden import Harmonia.CS.Simulation.Weak"):
             self.check()
 
     def test_protocol_imports(self):
@@ -247,11 +325,11 @@ class CompatibilityTest(unittest.TestCase):
     def test_isolated_imports(self):
         graph = {m: {d for d in r["imports"] if gate.under(d, "Harmonia")}
                  for m, r in self.rows.items()}
-        transition = "Harmonia.Core.TransitionSystem"
-        execution = "Harmonia.Core.Execution"
-        information = "Harmonia.Core.Information"
+        transition = "Harmonia.CS.Dynamics.TransitionSystem"
+        execution = "Harmonia.CS.Execution.Finite"
+        information = "Harmonia.CS.Information.Basic"
         network = {"Harmonia.Distributed.Membership", "Harmonia.Distributed.Protocol"}
-        projection = {transition, execution, "Harmonia.Core.Projection"}
+        projection = {transition, execution, "Harmonia.CS.Behavior.Projection"}
         decision = "Harmonia.Distributed.Core.DecisionTask"
         tasks = "Harmonia.Distributed.Theory.Tasks"
         expected = {
@@ -279,7 +357,7 @@ class CompatibilityTest(unittest.TestCase):
             expected[impl] = {
                 *network, "Harmonia.Distributed.Network", "Harmonia.Distributed.Semantics",
                 "Harmonia.Distributed.Properties", "Harmonia.Theorems.Quorum", transition,
-                execution, "Harmonia.Core.Invariant", "Harmonia.Core.Refinement",
+                execution, "Harmonia.CS.Dynamics.Invariant", "Harmonia.CS.Simulation.Forward",
             }
             expected["Harmonia.Distributed.Algorithms." + protocol] = {
                 *expected[impl], impl, tasks, decision}
@@ -325,7 +403,7 @@ class CompatibilityTest(unittest.TestCase):
             "Harmonia.Composition.IOA": "Harmonia.CS.IOA",
             "Harmonia.Models.Buffered": "Harmonia.Distributed.Semantics.Buffered",
             "Harmonia.Verification.FloodReplay": "Harmonia.Verification.FloodSet.Replay",
-            "Harmonia.Distributed.Information": "Harmonia.Core.Information",
+            "Harmonia.Distributed.Information": "Harmonia.CS.Information.Basic",
             "Harmonia.Theorems.CAP": "Harmonia.Distributed.Theory.CAP",
             "Harmonia.Theorems.FLPBounds": "Harmonia.Distributed.Theory.FLP",
             "Harmonia.Distributed.Weak": "Harmonia.Distributed.Theory.Consistency",
@@ -336,11 +414,12 @@ class CompatibilityTest(unittest.TestCase):
         for name in PROTOCOLS:
             moves[f"Harmonia.VerifiedProtocols.{name}"] = (
                 f"Harmonia.VerifiedProtocols.Implementation.{name}")
+        historical = translate(json.loads(Path(__file__).with_name("legacy_exports.json").read_text()))
         for legacy, narrow in moves.items():
             with self.subTest(narrow=narrow):
                 visible = gate.closure(current["exports"], narrow)
                 names = {n for m in visible for n in current["declarations"][m]}
-                self.assertLessEqual(self.baseline["declarations"][legacy].keys(), names)
+                self.assertLessEqual(historical["declarations"][legacy].keys(), names)
         for module, names in {
             "Harmonia.CS.Interface": ["Role", "RoleMap", "LocallyControlled", "ExternallySupplied",
                                       "Enabled", "Compatible", "Compatible.symm"],

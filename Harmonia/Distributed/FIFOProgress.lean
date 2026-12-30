@@ -3,7 +3,7 @@ import Harmonia.Distributed.FIFO
 /-! Infinite FIFO executions. An idle ideal step preserves the whole queue.
 Reception fairness schedules the head task, independently of new arrivals. -/
 namespace Harmonia.Distributed.FIFO.Progress
-open Harmonia.Foundation
+open Harmonia.CS
 variable {α : Type}
 
 /-- Allow arbitrary starting queues for continuations of finite executions. -/

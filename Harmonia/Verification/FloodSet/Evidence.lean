@@ -3,7 +3,7 @@ import Harmonia.Models.Cases.FloodSet
 
 namespace Harmonia.Verification
 
-open Foundation Models
+open CS Models
 open FloodSet FloodSet.Three
 
 /-- Reconstruct the single crash round from its two free delivery bits.

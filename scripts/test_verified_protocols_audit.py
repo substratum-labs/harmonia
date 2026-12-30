@@ -109,9 +109,9 @@ class VerifiedProtocolsAuditTests(unittest.TestCase):
             audit.check_static(self.root)
 
     def test_transitive_unknown_import(self):
-        self.write("Harmonia/Core/Hidden.lean", "import Harmonia.Unknown\n")
+        self.write("Harmonia/CS/Dynamics/TransitionSystem.lean", "import Harmonia.Unknown\n")
         self.write("HarmoniaTests/VerifiedProtocolsTest.lean",
-                   "import Harmonia.VerifiedProtocols Harmonia.Core.Hidden\n")
+                   "import Harmonia.VerifiedProtocols Harmonia.CS.Dynamics.TransitionSystem\n")
         with self.assertRaisesRegex(ValueError, "unknown certified import"):
             audit.check_static(self.root)
 

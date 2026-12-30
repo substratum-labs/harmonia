@@ -2,7 +2,7 @@ import Harmonia.Distributed.Algorithms.FIFO
 
 namespace HarmoniaTests.Platform.FIFOImplementation
 
-open Harmonia.Foundation Harmonia.Distributed.Mechanisms Harmonia.Distributed.FIFO
+open Harmonia.CS Harmonia.Distributed.Mechanisms Harmonia.Distributed.FIFO
 
 variable {α : Type}
 

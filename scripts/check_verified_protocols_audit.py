@@ -11,6 +11,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from check_distributed_audit import module_name, parse_imports, scrub
 from check_flp_audit import name_array
+from cs_migration import FOUNDATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 CERTIFIED = {
@@ -45,7 +46,7 @@ def certified_closure(root: Path, initial: str, inventory: set[str]) -> set[str]
             raise ValueError("counterexample fixture imported by certified target")
         allowed = (module in inventory | {POLICY, "Init", "Harmonia.Distributed",
                                           "Harmonia.Theorems.Quorum"} or
-                   module.startswith(("Init.", "Harmonia.Core.", "Harmonia.Distributed.")))
+                   module in FOUNDATIONS or module.startswith(("Init.", "Harmonia.Distributed.")))
         if not allowed:
             raise ValueError(f"unknown certified import: {module}")
         seen.add(module)

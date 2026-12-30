@@ -2,7 +2,7 @@ import Harmonia.CS.Control
 
 namespace Harmonia.Distributed.Core
 
-open CS Composition Information
+open CS Composition CS.Information
 
 universe u v w z
 

@@ -11,7 +11,7 @@ Agreement constrains two answers when both exist. It allows an observer to
 decide in one world while abstaining in another.
 -/
 
-namespace Harmonia.Distributed.Information
+namespace Harmonia.CS.Information
 
 universe u v w
 
@@ -69,4 +69,4 @@ theorem knows_precondition {Q : A → W → Prop} {a : A}
     (necessary : ∀ ⦃x a⦄, D x a → Q a x) (d : D x a) : Knows R (Q a) x :=
   fun _ e => necessary (persist e d)
 
-end Harmonia.Distributed.Information
+end Harmonia.CS.Information

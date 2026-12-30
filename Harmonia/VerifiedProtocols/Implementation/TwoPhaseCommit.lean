@@ -1,4 +1,4 @@
-import Harmonia.Core.Refinement
+import Harmonia.CS.Simulation.Forward
 import Harmonia.Distributed.Properties
 import Harmonia.Theorems.Quorum
 
@@ -542,8 +542,8 @@ theorem twoPCInv_preserved (c : Config N) (coord : Member c) (fp : FaultProfile)
     · intro x hx; exact ⟨x, hx, rfl⟩
 
 theorem reachable_twoPCInv (c : Config N) (coord : Member c) (fp : FaultProfile)
-    {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s) : TwoPCInv c coord s := by
-  apply Foundation.invariant (twoPCInv_initial c coord fp) ?_ s hr
+    {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s) : TwoPCInv c coord s := by
+  apply CS.invariant (twoPCInv_initial c coord fp) ?_ s hr
   intro s a o t hi hs
   exact twoPCInv_preserved c coord fp hi hs.1
 
@@ -558,7 +558,7 @@ theorem agreement_of_inv (h : TwoPCInv c coord s)
   · have he := cert.1.symm.trans abort; cases he
 
 theorem twoPC_atomic_agreement (c : Config N) (coord : Member c) (fp : FaultProfile)
-    {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s)
+    {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s)
     {n₁ n₂ : Member c} {tx : Nat} {b₁ b₂ : Bool}
     (h₁ : (s.nodes n₁).durable.outcome tx = some b₁)
     (h₂ : (s.nodes n₂).durable.outcome tx = some b₂) : b₁ = b₂ := by
@@ -570,13 +570,13 @@ theorem twoPC_atomic_agreement (c : Config N) (coord : Member c) (fp : FaultProf
   · rfl
 
 theorem twoPC_commit_validity (c : Config N) (coord : Member c) (fp : FaultProfile)
-    {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s)
+    {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s)
     {n : Member c} {tx : Nat} (he : (s.nodes n).durable.outcome tx = some true) :
     ∀ m, (s.nodes m).durable.voted tx = some true :=
   ((reachable_twoPCInv c coord fp hr).outcome_true_certified n tx he).2
 
 theorem twoPC_prepared_no_abort_without_coord (c : Config N) (coord : Member c) (fp : FaultProfile)
-    {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s)
+    {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s)
     {n : Member c} {tx : Nat} (hv : (s.nodes n).durable.voted tx = some true)
     (ho : (s.nodes n).durable.outcome tx = some false) :
     (s.nodes coord).durable.coordDecision tx = some false := by
@@ -604,7 +604,7 @@ inductive SeqTwoPCStep : SeqTwoPCState → SeqTwoPCObs → SeqTwoPCState → Pro
         (fun k => if k = tx then some commit else b k)
 
 def sequentialTwoPCSpec :
-    Foundation.TransitionSystem SeqTwoPCState SeqTwoPCObs SeqTwoPCObs where
+    CS.TransitionSystem SeqTwoPCState SeqTwoPCObs SeqTwoPCObs where
   init b := b = fun _ => none
   step b a o b' := SeqTwoPCStep b a b' ∧ o = a
 
@@ -640,7 +640,7 @@ theorem sim_decision_update (h : TwoPCSimRel c coord s b) (E : Nat) (value : Boo
   · simpa [hk,hd] using h.2 k dec
 
 theorem twoPC_refines_spec (c : Config N) (coord : Member c) (fp : FaultProfile) :
-    Foundation.ForwardSimulation (sys c coord fp) sequentialTwoPCSpec
+    CS.ForwardSimulation (sys c coord fp) sequentialTwoPCSpec
       (TwoPCSimRel c coord) obsMap := by
   constructor
   · intro s hi
@@ -697,7 +697,7 @@ theorem twoPC_refines_spec (c : Config N) (coord : Member c) (fp : FaultProfile)
 
 /-- Transport uniqueness of recorded coordinator decisions through the simulation. -/
 theorem twoPC_safety_via_refinement (c : Config N) (coord : Member c) (fp : FaultProfile)
-    {s : TwoPCState c} (hr : Foundation.Reachable (sys c coord fp) s) :
+    {s : TwoPCState c} (hr : CS.Reachable (sys c coord fp) s) :
     ∀ k b₁ b₂, (s.nodes coord).durable.coordDecision k = some b₁ →
       (s.nodes coord).durable.coordDecision k = some b₂ → b₁ = b₂ := by
   apply (twoPC_refines_spec c coord fp).transfer_invariant

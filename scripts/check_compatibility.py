@@ -3,8 +3,8 @@
 
 Run python3 -B scripts/check_compatibility.py. The checked-in JSON factors the
 old surface into direct export edges and one signature per source declaration.
-For a deliberate new baseline, review --snapshot output separately. Ordinary
-additions and moves preserving visibility need no snapshot update.
+The historical manifest is immutable. The --snapshot report uses current names
+and historical signature encodings for direct comparison with the mapped API.
 """
 
 import argparse
@@ -16,21 +16,16 @@ import subprocess
 import sys
 
 from check_distributed_audit import PLATFORM_DISTRIBUTED, scrub
-from check_model_modules import check_boundaries
+from check_model_modules import STANDALONE, check_boundaries
+from cs_migration import (FOUNDATIONS, check_default, check_sources, closure,
+                          load_baseline, original, symbol)
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = ROOT / "scripts/compatibility.json"
 OPTIONAL = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
-ROOTS = ("Harmonia", *OPTIONAL, "Harmonia.Examples.Foundation", "Harmonia.Examples.Distributed")
+ROOTS = ("Harmonia", *OPTIONAL, "Harmonia.Examples.Foundation", "Harmonia.Examples.Distributed",
+         *(module for group in STANDALONE.values() for module in group))
 GENERIC = ("Harmonia.Verification.Safety", "Harmonia.Verification.Replay")
-# Extend explicitly when a new generic dependency is introduced. Concrete
-# verification and network modules must not enter through a shared helper.
-CORE_MODULES = {
-    "Harmonia.Core.Information", "Harmonia.Core.TransitionSystem",
-    "Harmonia.Core.Execution", "Harmonia.Core.Invariant", "Harmonia.Core.Refinement",
-    "Harmonia.Core.Projection", "Harmonia.Core.WeakSimulation",
-}
-GENERIC_MODULES = {*GENERIC, "Harmonia.Models.Problem", *CORE_MODULES}
+GENERIC_MODULES = {*GENERIC, "Harmonia.Models.Problem", *FOUNDATIONS}
 PROTOCOL_DISTRIBUTED = {
     "Harmonia.Distributed.Membership", "Harmonia.Distributed.Protocol",
     "Harmonia.Distributed.Network", "Harmonia.Distributed.Semantics",
@@ -63,34 +58,26 @@ def run(command, **kwargs):
 
 def inspect(root=ROOT, roots=ROOTS, env=None):
     # Always run the extractor afresh, even if Lake replayed a cached build.
+    # Normalize kernel names structurally, without rewriting text in binders or literals.
+    pairs = [f"(`{symbol(n)}, `{n})" for group in original()["declarations"].values()
+             for n in group if symbol(n) != n]
     program = "".join(f"import {name}\n" for name in roots) + """
 import HarmoniaTests.Compatibility.Inspect
 set_option maxHeartbeats 0 in
-run_cmd HarmoniaTests.Compatibility.inspect
-"""
+run_cmd HarmoniaTests.Compatibility.inspect [""" + ", ".join(pairs) + "]\n"
     command = ["lean", "--stdin"] if env else ["lake", "env", "lean", "--stdin"]
     output = run(command, input=program, cwd=root, env=env)
     rows = {}
     for line in output.splitlines():
         row = json.loads(line)
+        if row["name"] in rows:
+            raise ValueError(f"duplicate module {row['name']}")
         rows[row["name"]] = row
     return rows
 
 
 def under(name, root):
     return name == root or name.startswith(root + ".")
-
-
-def closure(graph, root):
-    seen, todo = set(), [root]
-    while todo:
-        name = todo.pop()
-        if name not in seen:
-            if name not in graph:
-                raise ValueError(f"missing module {name} under {root}")
-            seen.add(name)
-            todo.extend(graph[name])
-    return seen
 
 
 def inventory(rows, disk):
@@ -108,16 +95,15 @@ def inventory(rows, disk):
         raise ValueError(f"uncovered sources {sorted(disk - covered)}, "
                          f"unexpected modules {sorted(rows.keys() - disk)}")
     for dep in closure(imports, "Harmonia"):
-        if any(under(dep, opt) for opt in (*OPTIONAL, *PLATFORM_DISTRIBUTED)):
+        if dep not in FOUNDATIONS and any(under(dep, opt) for opt in (*OPTIONAL, *PLATFORM_DISTRIBUTED)):
             raise ValueError(f"forbidden import Harmonia -> {dep}")
     # Check the lower layers independently, even when no generic checker imports them.
-    # Report a Core violation at its source before checking the CS reexports.
-    for root in sorted(m for m in imports if under(m, "Harmonia.Core")):
+    for root in sorted(FOUNDATIONS):
         for dep in closure(imports, root) - {root}:
-            if dep not in CORE_MODULES:
+            if dep not in FOUNDATIONS:
                 raise ValueError(f"forbidden import {root} -> {dep}")
     for root in (*GENERIC, *sorted(m for m in imports if under(m, "Harmonia.CS"))):
-        allowed = GENERIC_MODULES if root in GENERIC else CORE_MODULES
+        allowed = GENERIC_MODULES if root in GENERIC else FOUNDATIONS
         for dep in closure(imports, root):
             concrete = {"Cases", "Distributed", "Examples", "Models", "Network",
                         "Verification"}.intersection(dep.split("."))
@@ -129,9 +115,16 @@ def inventory(rows, disk):
         for dep in closure(imports, root) - {root}:
             if ((under(dep, "Harmonia.Distributed") and dep not in PROTOCOL_DISTRIBUTED)
                     or under(dep, "Harmonia.VerifiedProtocols")
-                    or any(under(dep, opt) for opt in OPTIONAL)):
+                    or (dep not in FOUNDATIONS and any(under(dep, opt) for opt in OPTIONAL))):
                 raise ValueError(f"forbidden import {root} -> {dep}")
     check_boundaries(imports, lambda name: closure(imports, name))
+    check_default(lambda name: closure(imports, name))
+    for module in imports:
+        if under(module, "Harmonia.Core"):
+            raise ValueError(f"retired module {module}")
+    for module in ("Harmonia.CS.Information", "Harmonia.Distributed.Information"):
+        if imports[module] != {"Harmonia.CS.Information.Basic"} or rows[module]["declarations"]:
+            raise ValueError(f"invalid information facade {module}")
 
 
 def digest(signature):
@@ -147,19 +140,22 @@ def snapshot(rows):
     }
 
 
-def load_baseline():
-    return json.loads(BASELINE.read_text())
-
-
 def check(rows, disk, baseline):
     inventory(rows, disk)
     current = snapshot(rows)
     for module, row in rows.items():
         if row["violations"]:
             raise ValueError(f"forbidden dependency in {module}: {row['violations'][:5]}")
+        for name, _ in row["signatures"]:
+            if symbol(name) != name:
+                raise ValueError(f"retired declaration {name}")
+        if len(current["declarations"][module]) != len(row["signatures"]):
+            raise ValueError(f"duplicate declaration in {module}")
         for name, signature in row["choice"]:
             if baseline["choice"].get(name) != digest(signature):
                 raise ValueError(f"unexpected Classical.choice in {module}: {name}")
+    if missing := baseline["choice"].keys() - current["choice"].keys():
+        raise ValueError(f"missing choice dependencies {sorted(missing)}")
     # Name and type identify a declaration. Its original module need not own it
     # anymore, but every old importing module must still expose it.
     owners = {}
@@ -174,12 +170,25 @@ def check(rows, disk, baseline):
                 raise ValueError(f"missing declaration {name}")
             if current["declarations"][owners[name]][name] != key:
                 raise ValueError(f"changed signature {name} in {owners[name]}")
+    historical = {n for group in baseline["declarations"].values() for n in group}
     for root in baseline["exports"]:
         visible = closure(current["exports"], root)
-        for module in sorted(closure(baseline["exports"], root)):
+        old_modules = closure(baseline["exports"], root)
+        for module in sorted(old_modules):
             for name in baseline["declarations"][module]:
                 if owners[name] not in visible:
                     raise ValueError(f"{root} lost reexport {name} from {module}")
+        if lost := old_modules - visible:
+            raise ValueError(f"{root} lost reexport of module {sorted(lost)[0]}")
+        old_visible = {n for m in old_modules for n in baseline["declarations"][m]}
+        new_visible = {n for m in visible for n in current["declarations"][m]}
+        if gained := (new_visible - old_visible) & historical:
+            raise ValueError(f"{root} gained reexport {sorted(gained)[0]}")
+        if root == "Harmonia" and new_visible != old_visible:
+            raise ValueError("new declaration in default exports")
+    for module in baseline["declarations"]:
+        if extra := current["declarations"][module].keys() - historical:
+            raise ValueError(f"new declaration in historical module {module}: {sorted(extra)[0]}")
     return current
 
 
@@ -187,6 +196,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", action="store_true", help="print the checked candidate manifest")
     args = parser.parse_args()
+    check_sources(ROOT)
     run(["lake", "build", "compatibilityTest"], cwd=ROOT)
     rows = inspect()
     current = check(rows, sources(ROOT), load_baseline())

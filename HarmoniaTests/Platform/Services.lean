@@ -8,10 +8,10 @@ open Harmonia Harmonia.Models Harmonia.Distributed
 section
 open Lease RequestResponse
 
-example (p : Policy) : Foundation.Reachable (service p) late :=
+example (p : Policy) : CS.Reachable (service p) late :=
   .step (.step (.init rfl) read_first) handoff
 
-example : Foundation.Reachable (service .strict) ⟨.first, none, true⟩ :=
+example : CS.Reachable (service .strict) ⟨.first, none, true⟩ :=
   .step (.step (.init rfl) read_first) normal_success
 
 example : (service .strict).step late (.worker (.commit .first)) .refused late :=
@@ -30,7 +30,7 @@ example (t : Lease.State) :
   have bad : (none : Option Grant) = some .first := h.1
   cases bad
 
-example : Foundation.Reachable (service (.token fun _ => 0)) committed :=
+example : CS.Reachable (service (.token fun _ => 0)) committed :=
   .step (.step (.step (.init rfl) read_first) handoff) token_reuse
 
 example : ¬ Separates (fun g h => g = Grant.first ∧ h = Grant.second) (fun _ => 0) :=

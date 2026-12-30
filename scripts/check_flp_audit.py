@@ -69,7 +69,7 @@ def check_static(root: Path) -> None:
             raise ValueError(f"forbidden certified source token {token.group(1)} in {module}")
     for path in theorem_files:
         imports = re.findall(r"(?m)^import\s+([^\s]+)", path.read_text())
-        if any(name not in {"Init", "Harmonia.Core.Execution"} and
+        if any(name not in {"Init", "Harmonia.CS.Execution.Finite"} and
                not name.startswith("Init.") and
                not name.startswith("Harmonia.Theorems.FLP") for name in imports):
             raise ValueError(f"nonstandard FLP theorem import in {module_name(root, path)}")
@@ -90,8 +90,8 @@ def check_static(root: Path) -> None:
         raise ValueError("counterexample fixture imported by certified target")
     project_closure = {m for m in audit_closure | test_closure
                        if m.startswith(("Harmonia.", "HarmoniaTests."))}
-    expected = inventory | {"HarmoniaTests.AuditPolicy", "Harmonia.Core.TransitionSystem",
-                            "Harmonia.Core.Execution"}
+    expected = inventory | {"HarmoniaTests.AuditPolicy", "Harmonia.CS.Dynamics.TransitionSystem",
+                            "Harmonia.CS.Execution.Finite"}
     unexpected = project_closure - expected
     if unexpected:
         raise ValueError(f"unknown certified import: {sorted(unexpected)}")

@@ -3,7 +3,7 @@ import Harmonia.Models.Rounds
 namespace HarmoniaTests.Platform.Rounds
 
 open Harmonia.Models Harmonia.Models.FloodSet Harmonia.Models.FloodSet.Three
-open Harmonia.Foundation Harmonia.Distributed.RandomProgress
+open Harmonia.CS Harmonia.Distributed.RandomProgress
 
 example : Reachable (model false 1) (after true false) :=
   .step (.init disagreement.1) disagreement.2.1

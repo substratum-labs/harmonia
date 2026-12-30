@@ -2,7 +2,7 @@ import Harmonia.CS.Behavior
 
 namespace HarmoniaTests.Platform.Execution
 
-open Harmonia.Foundation Harmonia.Models
+open Harmonia.CS Harmonia.Models
 
 variable {S A O V : Type} {T : TransitionSystem S A O} {s t : S} {xs : List (A × O)}
 
