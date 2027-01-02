@@ -101,8 +101,12 @@ def check_boundaries(sources, dependencies):
 # These have additional dependencies. Importing them via the old umbrellas
 # would expand the historical declaration surface of existing clients.
 STANDALONE = {
-    "Harmonia.CS": ("Harmonia.CS.Keyed",),
-    "Harmonia.Models": ("Harmonia.Distributed.Core.Consensus",
+    "Harmonia.CS": ("Harmonia.CS.IOA.Context",
+                    "Harmonia.CS.Keyed",),
+    "Harmonia.Models": ("Harmonia.Distributed.Algorithms.FloodSet.Bounded",
+                        "Harmonia.Distributed.Algorithms.FIFO.Expansion",
+                        "Harmonia.Distributed.Semantics.Buffered.Keyed",
+                        "Harmonia.Distributed.Core.Consensus",
                         "Harmonia.Distributed.Semantics.Bounded.Histories",
                         "Harmonia.Distributed.Semantics.Bounded.Laws",
                         "Harmonia.Distributed.Theory.CausalCuts",
