@@ -114,6 +114,11 @@ lean_lib platformAudit where
     `HarmoniaTests.Platform.Consensus,
     `HarmoniaTests.Platform.Bounded,
     `HarmoniaTests.Platform.FreshService,
+    `HarmoniaTests.Platform.JoinExamples,
+    `HarmoniaTests.Platform.FloodOutcomes,
+    `HarmoniaTests.Platform.Context,
+    `HarmoniaTests.Platform.Expansion,
+    `HarmoniaTests.Platform.Delivery,
     `HarmoniaTests.PlatformAudit]
 
 lean_lib compatibilityTest where
@@ -122,6 +127,10 @@ lean_lib compatibilityTest where
     `Harmonia.Distributed.Core.Consensus,
     `Harmonia.Distributed.Semantics.Bounded.Histories,
     `Harmonia.Distributed.Semantics.Bounded.Laws,
+    `Harmonia.CS.IOA.Context,
+    `Harmonia.Distributed.Algorithms.FloodSet.Bounded,
+    `Harmonia.Distributed.Algorithms.FIFO.Expansion,
+    `Harmonia.Distributed.Semantics.Buffered.Keyed,
     `Harmonia.Distributed.Theory.CausalCuts,
     `Harmonia.Distributed.Theory.Reordering,
     `Harmonia.Verification.Transport,
