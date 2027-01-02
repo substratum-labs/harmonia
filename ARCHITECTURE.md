@@ -25,6 +25,14 @@ normalizes references to renamed constants while preserving binders and
 argument order. Existing imports keep their previous public declarations
 under this mapping.
 
+## Independent imports
+
+[Decision and service examples](docs/decision-and-service.md) list the imports
+for supported joins, binary consensus, bounded outcomes and finite substitution.
+These modules do not extend the default import. The optional `Harmonia.Adapters`
+entry replays a specific FloodSet counterexample. Its stronger projection
+theorems require a separate import. Core definitions do not depend on adapters.
+
 ## Choosing an execution and a guarantee
 
 - `Harmonia.CS.Execution.Path` stores an initial state and optional

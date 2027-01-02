@@ -79,6 +79,10 @@ def check_boundaries(sources, dependencies):
     providers = ("Harmonia.Distributed.Algorithms.", "Harmonia.Models.Cases.",
                  "Harmonia.VerifiedProtocols.")
     for source in sorted(sources):
+        if not source.startswith("Harmonia.Adapters.") and source != "Harmonia.Adapters":
+            for dep in dependencies(source):
+                if dep == "Harmonia.Adapters" or dep.startswith("Harmonia.Adapters."):
+                    raise ValueError(f"forbidden import {source} -> {dep}")
         parts = source.split(".")
         semantic = len(parts) > 1 and parts[1] in {"Models", "Distributed"}
         own_case = cases.intersection(parts)
@@ -101,6 +105,7 @@ def check_boundaries(sources, dependencies):
 # These have additional dependencies. Importing them via the old umbrellas
 # would expand the historical declaration surface of existing clients.
 STANDALONE = {
+    "Harmonia.Adapters": ("Harmonia.Adapters.FloodSet.Projection",),
     "Harmonia.CS": ("Harmonia.CS.IOA.Context",
                     "Harmonia.CS.Keyed",),
     "Harmonia.Models": ("Harmonia.Distributed.Algorithms.FloodSet.Bounded",
@@ -116,7 +121,7 @@ STANDALONE = {
 
 
 def check(root):
-    entries = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
+    entries = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification", "Harmonia.Adapters")
     production = set()
     production_closure = set()
     covered = {}

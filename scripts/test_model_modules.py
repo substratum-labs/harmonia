@@ -20,6 +20,17 @@ class ModelModuleTests(unittest.TestCase):
         path = self.root / source
         path.write_text(f"import {module}\n" + path.read_text())
 
+    def test_adapter_cannot_flow_into_computation(self):
+        self.add_import("Harmonia/CS/Keyed.lean", "Harmonia.Adapters")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
+    def test_consensus_does_not_assume_a_bounded_interpretation(self):
+        self.add_import("Harmonia/Distributed/Core/Consensus.lean",
+                        "Harmonia.Distributed.Semantics.Bounded")
+        with self.assertRaisesRegex(ValueError, "forbidden import"):
+            check(self.root)
+
     def test_provider_independence(self):
         for source, dep in [
             ("FIFO.Service", "FIFO"),

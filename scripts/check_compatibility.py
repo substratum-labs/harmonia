@@ -21,7 +21,7 @@ from cs_migration import (FOUNDATIONS, check_default, check_sources, closure,
                           load_baseline, original, symbol)
 
 ROOT = Path(__file__).resolve().parents[1]
-OPTIONAL = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification")
+OPTIONAL = ("Harmonia.CS", "Harmonia.Composition", "Harmonia.Models", "Harmonia.Verification", "Harmonia.Adapters")
 ROOTS = ("Harmonia", *OPTIONAL, "Harmonia.Examples.Foundation", "Harmonia.Examples.Distributed",
          *(module for group in STANDALONE.values() for module in group))
 GENERIC = ("Harmonia.Verification.Safety", "Harmonia.Verification.Replay")
