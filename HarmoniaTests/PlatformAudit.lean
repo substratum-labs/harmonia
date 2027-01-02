@@ -1,5 +1,8 @@
 import Harmonia.CS
 import HarmoniaTests.Platform.Keyed
+import HarmoniaTests.Platform.Packets
+import Harmonia.Adapters
+import HarmoniaTests.Platform.ProjectionScope
 import HarmoniaTests.Platform.JoinExamples
 import HarmoniaTests.Platform.FloodOutcomes
 import HarmoniaTests.Platform.Context
@@ -58,7 +61,7 @@ def distributedPlatformRoots : Array Name := #[
 run_cmd do
   let env ← getEnv
   let roots := #[`Harmonia.CS, `Harmonia.Composition, `Harmonia.Models, `Harmonia.Verification,
-                 `HarmoniaTests.Platform]
+                 `HarmoniaTests.Platform, `Harmonia.Adapters]
   for root in roots ++ distributedPlatformRoots do
     auditSelected (fun n => root.isPrefixOf (sourceModule env n))
       root.toString true (root.toString ++ " PASS") false

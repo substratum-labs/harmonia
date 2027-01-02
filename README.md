@@ -13,6 +13,7 @@ The library builds with Lean's bundled libraries and has no external package dep
 | See what Harmonia does | [Open the project website](https://substratumlabs.ai/harmonia/) |
 | Work through one example | [Read the three-node lease model in Lean](site/FencedLeaseExample.lean) |
 | Model your own protocol | [Explore transition systems](Harmonia/CS/Dynamics/TransitionSystem.lean) and [inductive invariants](Harmonia/CS/Dynamics/Invariant.lean) |
+| Compare task outcomes or replay a disagreement | [Use the optional proof modules](docs/decision-and-service.md) |
 | Inspect the proof layers | [Read the architecture guide](ARCHITECTURE.md) |
 | See how another project uses Harmonia | [Browse the Kadmos formal development](https://github.com/substratum-labs/kadmos/tree/main/formal) |
 

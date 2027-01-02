@@ -119,6 +119,8 @@ lean_lib platformAudit where
     `HarmoniaTests.Platform.Context,
     `HarmoniaTests.Platform.Expansion,
     `HarmoniaTests.Platform.Delivery,
+    `HarmoniaTests.Platform.Packets,
+    `HarmoniaTests.Platform.ProjectionScope,
     `HarmoniaTests.PlatformAudit]
 
 lean_lib compatibilityTest where
@@ -131,6 +133,8 @@ lean_lib compatibilityTest where
     `Harmonia.Distributed.Algorithms.FloodSet.Bounded,
     `Harmonia.Distributed.Algorithms.FIFO.Expansion,
     `Harmonia.Distributed.Semantics.Buffered.Keyed,
+    `Harmonia.Adapters,
+    `Harmonia.Adapters.FloodSet.Projection,
     `Harmonia.Distributed.Theory.CausalCuts,
     `Harmonia.Distributed.Theory.Reordering,
     `Harmonia.Verification.Transport,
