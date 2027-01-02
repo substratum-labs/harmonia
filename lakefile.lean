@@ -110,10 +110,12 @@ lean_lib platformAudit where
     `HarmoniaTests.Platform.ProgressLaws,
     `HarmoniaTests.Platform.SemanticLaws,
     `HarmoniaTests.Platform.TransportLaws,
+    `HarmoniaTests.Platform.Keyed,
     `HarmoniaTests.PlatformAudit]
 
 lean_lib compatibilityTest where
   roots := #[`HarmoniaTests.Compatibility.Inspect,
+    `Harmonia.CS.Keyed,
     `Harmonia.Distributed.Theory.CausalCuts,
     `Harmonia.Distributed.Theory.Reordering,
     `Harmonia.Verification.Transport,

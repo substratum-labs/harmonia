@@ -1,4 +1,5 @@
 import Harmonia.CS
+import HarmoniaTests.Platform.Keyed
 import Harmonia.Composition
 import Harmonia.Models
 import Harmonia.Verification
