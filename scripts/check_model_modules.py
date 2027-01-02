@@ -52,6 +52,7 @@ def check_boundaries(sources, dependencies):
         "Distributed.Mechanisms.FIFO": queue,
         "Distributed.Algorithms.FIFO": queue | {"CS.Simulation.Weak", "CS.Simulation.Forward",
             "CS.Dynamics.Invariant", "Distributed.FIFO", "Distributed.Mechanisms.FIFO"},
+        "Distributed.Core.Consensus": {"Distributed.Core.DecisionTask"},
         "Distributed.Models.Decision": problem | {"Distributed.Core.DecisionTask"},
         "Distributed.Models.Rounds": rounds,
         "Distributed.Models.RequestResponse": contract,
@@ -101,7 +102,10 @@ def check_boundaries(sources, dependencies):
 # would expand the historical declaration surface of existing clients.
 STANDALONE = {
     "Harmonia.CS": ("Harmonia.CS.Keyed",),
-    "Harmonia.Models": ("Harmonia.Distributed.Theory.CausalCuts",
+    "Harmonia.Models": ("Harmonia.Distributed.Core.Consensus",
+                        "Harmonia.Distributed.Semantics.Bounded.Histories",
+                        "Harmonia.Distributed.Semantics.Bounded.Laws",
+                        "Harmonia.Distributed.Theory.CausalCuts",
                         "Harmonia.Distributed.Theory.Reordering"),
     "Harmonia.Verification": ("Harmonia.Verification.Transport",),
 }
