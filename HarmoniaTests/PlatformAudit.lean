@@ -1,5 +1,8 @@
 import Harmonia.CS
 import HarmoniaTests.Platform.Keyed
+import HarmoniaTests.Platform.Consensus
+import HarmoniaTests.Platform.Bounded
+import HarmoniaTests.Platform.FreshService
 import Harmonia.Composition
 import Harmonia.Models
 import Harmonia.Verification
@@ -43,7 +46,8 @@ open Lean HarmoniaAudit
 def distributedPlatformRoots : Array Name := #[
   `Harmonia.Distributed.Core, `Harmonia.Distributed.Models, `Harmonia.Distributed.Theory,
   `Harmonia.Distributed.Mechanisms, `Harmonia.Distributed.Algorithms,
-  `Harmonia.Distributed.Semantics.Rounds, `Harmonia.Distributed.Semantics.Buffered]
+  `Harmonia.Distributed.Semantics.Rounds, `Harmonia.Distributed.Semantics.Buffered,
+  `Harmonia.Distributed.Semantics.Bounded]
 
 -- Select by source, even when a theorem lives outside the expected namespace.
 run_cmd do

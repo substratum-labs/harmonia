@@ -89,7 +89,7 @@ PLATFORM_DISTRIBUTED = (
     'Harmonia.Distributed.Core', 'Harmonia.Distributed.Models',
     'Harmonia.Distributed.Theory', 'Harmonia.Distributed.Mechanisms',
     'Harmonia.Distributed.Algorithms', 'Harmonia.Distributed.Semantics.Rounds',
-    'Harmonia.Distributed.Semantics.Buffered',
+    'Harmonia.Distributed.Semantics.Buffered', 'Harmonia.Distributed.Semantics.Bounded',
 )
 
 def platform_distributed(name):
